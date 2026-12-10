@@ -9,7 +9,7 @@
 
 ## ✨ Features
 
-* **Works Completely Offline:** Runs 100% locally in your browser with zero server dependencies — ideal for air-gapped environments, warehouses, or unstable internet connections.
+* **Works Completely Offline:** Runs locally in your browser with zero server dependencies — ideal for air-gapped environments, warehouses, or unstable internet connections.
 * **Multiple 2D Barcode Formats:** Supports standard **QR Code**, compact **Micro QR**, and **Data Matrix** codes for small labels and industrial marking.
 * **Custom Data Input:** Easily generate single or bulk codes from your text, serial numbers, or links.
 * **Flexible Grids & Presets:** Choose from ready-to-use sticker layout presets or configure custom rows, columns, and margins for A4 sheets.

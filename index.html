@@ -1,0 +1,1745 @@
+<!doctype html>
+<!-- QR2A4 — A4 sticker sheet generator. License: MIT. Source: https://github.com/slovjinika/QR2A4/ -->
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title id="ttl">QR2A4 — генератор QR-стікерів для друку на А4 (PDF онлайн)</title>
+<meta name="description" content="Генеруйте стікери для інвентаризації, використовуючи самоклейний папір для ТТН (А4, 105х99 мм). QR-коди у векторному PDF, повністю в браузері, безкоштовно.">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://slovjinika.github.io/QR2A4/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://slovjinika.github.io/QR2A4/">
+<meta property="og:title" content="QR2A4 — генератор QR-стікерів для друку на А4"><meta property="og:description" content="Векторний PDF з QR-етикетками для самоклейного паперу А4. Працює локально в браузері. Ліцензія MIT.">
+<meta name="twitter:card" content="summary"><meta name="theme-color" content="#1f3fbf">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"QR2A4","url":"https://slovjinika.github.io/QR2A4/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":["uk","en"],"isAccessibleForFree":true,"license":"https://opensource.org/license/mit","sameAs":"https://github.com/slovjinika/QR2A4/","description":"A4 sticker sheet generator: QR labels as vector PDF, generated locally in the browser."}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+/* themes: auto → Dracula in system dark mode; high-contrast themes for low vision */
+:root{--ink:#1d2433;--mut:#667085;--line:#d5dae3;--acc:#1f3fbf;--acc2:#4f6fe8;--accT:#fff;--bg:#e4e8ef;--panel:#fff;--bar:#f4f6fa}
+[data-th=dracula]{color-scheme:dark;--ink:#f8f8f2;--mut:#a9b0d0;--line:#44475a;--acc:#bd93f9;--acc2:#ff79c6;--accT:#282a36;--bg:#1e1f29;--panel:#282a36;--bar:#21222c}
+[data-th=hcl]{--ink:#000;--mut:#000;--line:#000;--acc:#0000b8;--acc2:#4040ff;--accT:#fff;--bg:#fff;--panel:#fff;--bar:#fff}
+[data-th=hcd]{color-scheme:dark;--ink:#fff;--mut:#fff;--line:#fff;--acc:#ff0;--acc2:#0ff;--accT:#000;--bg:#000;--panel:#000;--bar:#000}
+[data-th^=hc] input,[data-th^=hc] select,[data-th^=hc] textarea,[data-th^=hc] .sm{border:2px solid var(--ink)!important;font-size:16px}
+.hint{grid-column:1/-1;margin:0;font-size:12px;color:var(--mut)}[hidden]{display:none!important}.about p{margin:0 0 10px}.about a{color:var(--acc)}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);height:100vh;display:grid;grid-template-columns:390px 1fr}
+aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+header{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:baseline}
+h1{margin:0;font-size:20px}#cnt{color:var(--mut);font-size:13px}
+nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
+nav button{flex:1;padding:9px 4px;border:0;background:none;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+#panes{flex:1;overflow:auto;padding:14px 16px}
+.pane{display:none;grid-template-columns:1fr 1fr;gap:10px}.pane.on{display:grid}
+label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+label.w,button.w{grid-column:1/-1}.pal{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mut)}.sws{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer}.sw.on{outline:3px solid var(--acc);outline-offset:1px}.sws input{width:46px!important;height:32px;padding:0!important}label.c{flex-direction:row;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+input,select,textarea,button{font:inherit;color:var(--ink)}
+input:not([type=checkbox]),select,textarea{padding:6px 8px;border:1px solid var(--line);border-radius:5px;width:100%;background:var(--panel);color:var(--ink)}
+textarea{height:120px;resize:vertical;font-family:ui-monospace,monospace}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.row{grid-column:1/-1;display:flex;gap:8px}.row>*{flex:1}
+.sm{padding:6px 8px;border:1px solid var(--line);border-radius:5px;background:var(--panel);cursor:pointer}
+footer{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:8px}
+#pdf{position:relative;overflow:hidden;padding:15px;border:0;border-radius:7px;background:var(--acc);color:var(--accT);font-size:17px;font-weight:600;cursor:pointer}
+#pdf i{position:absolute;inset:0 auto 0 0;width:var(--p,0%);background:var(--acc2);transition:width .1s}#pdf b{position:relative}
+footer small{color:var(--mut);font-size:12px}
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#bar{display:flex;gap:8px;align-items:center;padding:10px 16px;background:var(--bar);border-bottom:1px solid var(--line)}
+#bar span{min-width:150px;text-align:center}#bar select{width:auto;margin-left:auto}
+#stage{flex:1;overflow:auto;padding:12px;display:flex;align-items:flex-start}#stage svg{margin:0 auto}#cnt{margin-left:auto}#vw{display:none}#vw .b{display:none}body.pv #vw .a{display:none}body.pv #vw .b{display:inline}
+#stage svg{background:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.rl text{font-size:2.4px;fill:var(--mut);text-anchor:middle}.rl path{stroke:var(--mut);stroke-width:.2}
+@media(max-width:820px){
+ body{display:flex;flex-direction:column;height:100dvh}
+ #vw{display:inline-block}
+ aside{flex:1;min-height:0;border:0}
+ main{display:none;flex:1;min-height:0}
+ body.pv main{display:flex;order:-1}body.pv aside{flex:0 0 auto}body.pv nav,body.pv #panes{display:none}
+ #stage{padding:6px}#bar{flex-wrap:wrap;gap:6px;padding:6px 8px}#bar span{min-width:0;flex:1}#bar select{margin-left:0}
+ input:not([type=checkbox]),select,textarea,.sm{min-height:40px;font-size:16px}
+ header{padding:8px 12px 4px;gap:8px}#panes{padding:10px 12px}nav button{white-space:nowrap;padding:8px 12px}
+ footer{padding:8px 12px}#pdf{padding:12px}
+}
+</style></head><body>
+<noscript>QR2A4 — генератор QR-стікерів А4. Потрібен JavaScript.</noscript>
+<aside>
+<header><h1>QR2A4</h1><span id="cnt"></span><button class="sm" id="vw"><span class="a">Перегляд</span><span class="b">Налаштування</span></button></header>
+<nav id="tabs"><button data-t="d" class="on">Дані</button><button data-t="g">Сітка та пресети</button><button data-t="p">Друк і калібрування</button><button data-t="a">Про сайт</button></nav>
+<div id="panes"></div>
+<footer>
+<button id="pdf"><i></i><b>Завантажити PDF</b></button>
+<small>У налаштуваннях принтера оберіть «Масштаб: 100% / Реальний розмір» — без «Вмістити на сторінку».</small>
+</footer></aside>
+<main>
+<div id="bar"><button class="sm" id="b1">⏮</button><button class="sm" id="b2">←</button><span id="pg"></span><button class="sm" id="b3">→</button><button class="sm" id="b4">⏭</button>
+<select id="zoom"><option value="fit">Вписати в екран</option><option value="real">100% реальний розмір</option></select></div>
+<div id="stage"></div></main>
+<script>
+const PT=25.4/72, $=s=>document.querySelector(s);
+const BASE={blockW:105,blockH:99,blocksX:2,blocksY:3,stW:38,stH:42,cols:2,rows:2,order:'rows',gapX:2,gapY:2,mMode:'edge',mX:5,mY:10,r1:0,r2:0,r3:7.5,
+ bw:.5,txtRatio:.16,pt:12,txtShift:-1.7,qrPad:2,qrScale:1,minPt:4,ecc:'H',mqrEcc:'L',paper:'A4',pageW:210,pageH:297,landscape:false,rotate:true,codeType:'qr',quiet:1,textColor:'#4d4d4d',qrColor:'#4d4d4d',qrBg:'#ffffff',labelBg:'#ffffff',borderColor:'#4d4d4d',font:'roboto',bold:true,showGuides:true,printGuides:true,gColor:'#ff00ff',gW:.25,gOp:.4,lang:'auto',theme:'auto',
+ useRange:true,from:1,to:24,step:1,pad:8,prefix:'',suffix:'',useList:false,list:'',copies:1,qrFmt:'{v}',txtFmt:'{v}',
+ offset:0,offX:0,offY:0,borderStyle:'solid',safe:4,showSafe:true,zoom:'fit'};
+const PRESETS={
+ '24 шт. · 2×2 у блоці (38×42 мм)':{},
+ '54 шт. · 3×3 у блоці (25×28 мм)':{stW:25,stH:28,cols:3,rows:3,gapX:1.5,gapY:1.5,mY:5,r1:-5,r2:-5,r3:0,pt:10,qrPad:1.5,to:54},
+ '216 шт. · 6×6 (13,5×15,7 мм), Micro QR':{codeType:'mqr',stW:13.5,stH:15.7,cols:6,rows:6,order:'rot',gapX:-.5,gapY:-.5,mMode:'center',mY:null,r1:0,r2:0,r3:8,bw:.35,txtRatio:.22,pt:6,txtShift:-1,qrPad:.8,from:1093,to:1308}};
+PRESETS['216 шт. · 6×6 (13,5×15,7 мм), Data Matrix']=Object.assign({},PRESETS['216 шт. · 6×6 (13,5×15,7 мм), Micro QR'],{codeType:'dm',txtShift:0,qrPad:0,qrScale:1.1,from:1955,to:2170});
+/* Popular label sheets: centered grids, labels not rotated (dimensions from manufacturers' templates) */
+const PAPER={A3:[297,420],A4:[210,297],A5:[148,210],A6:[105,148],Letter:[215.9,279.4],Legal:[215.9,355.6]},STD=[];
+function sheet(n,pp,c,r,w,h,gx){STD.push(n);const[pw,ph]=PAPER[pp];PRESETS[n]={paper:pp,pageW:pw,pageH:ph,blockW:pw,blockH:ph,blocksX:1,blocksY:1,stW:w,stH:h,cols:c,rows:r,gapX:gx||0,gapY:0,rotate:false,order:'rows',mMode:'center',mY:null,r1:0,r2:0,r3:0,bw:.3,txtRatio:h>=40?.18:h>=28?.22:.3,pt:Math.max(5,Math.min(11,Math.round(h*.28))),txtShift:0,qrPad:h<25?1:1.5,qrScale:1,from:1,to:c*r}}
+sheet('A4 · Avery L7160 / J8160 · 21 (63.5×38.1 mm)','A4',3,7,63.5,38.1,2.54);
+sheet('A4 · Avery L7159 · 24 (63.5×33.9 mm)','A4',3,8,63.5,33.9,2.54);
+sheet('A4 · Avery L7161 · 18 (63.5×46.6 mm)','A4',3,6,63.5,46.6,2.54);
+sheet('A4 · Avery L7162 · 16 (99.1×33.9 mm)','A4',2,8,99.1,33.9,2.54);
+sheet('A4 · Avery L7163 · 14 (99.1×38.1 mm)','A4',2,7,99.1,38.1,2.54);
+sheet('A4 · Avery L7173 · 10 (99.1×57 mm)','A4',2,5,99.1,57,2.54);
+sheet('A4 · Avery L7165 · 8 (99.1×67.7 mm)','A4',2,4,99.1,67.7,2.54);
+sheet('A4 · Avery L7651 · 65 (38.1×21.2 mm)','A4',5,13,38.1,21.2,2.54);
+sheet('A4 · Avery L4736 · 48 (45.7×21.2 mm)','A4',4,12,45.7,21.2,2.5);
+sheet('A4 · Zweckform 3652 · 40 (52.5×29.7 mm)','A4',4,10,52.5,29.7);
+sheet('A4 · Zweckform 3474 · 24 (70×37 mm)','A4',3,8,70,37);
+sheet('A4 · 2×4 · 8 (105×74.25 mm)','A4',2,4,105,74.25);
+sheet('A4 · 2×2 · 4 (105×148.5 mm)','A4',2,2,105,148.5);
+sheet('A4 · 1×2 · 2 (210×148.5 mm)','A4',1,2,210,148.5);
+sheet('Letter · Avery 5160 / 8160 · 30 (66.7×25.4 mm)','Letter',3,10,66.675,25.4,3.175);
+sheet('Letter · Avery 5161 · 20 (101.6×25.4 mm)','Letter',2,10,101.6,25.4,4.76);
+sheet('Letter · Avery 5162 · 14 (101.6×33.9 mm)','Letter',2,7,101.6,33.87,4.76);
+sheet('Letter · Avery 5163 / 8163 · 10 (101.6×50.8 mm)','Letter',2,5,101.6,50.8,4.76);
+sheet('Letter · Avery 5164 · 6 (101.6×84.7 mm)','Letter',2,3,101.6,84.67,4.76);
+const E='https://cdn.jsdelivr.net/npm/@expo-google-fonts/',NS='https://cdn.jsdelivr.net/gh/notofonts/notofonts.github.io/fonts/NotoSans/hinted/ttf/NotoSans-';
+const FONTS={roboto:['Roboto',E+'roboto/400Regular/Roboto_400Regular.ttf',E+'roboto/700Bold/Roboto_700Bold.ttf'],inter:['Inter',E+'inter/400Regular/Inter_400Regular.ttf',E+'inter/700Bold/Inter_700Bold.ttf'],noto:['Noto Sans',E+'noto-sans/400Regular/NotoSans_400Regular.ttf',E+'noto-sans/700Bold/NotoSans_700Bold.ttf'],notoC:['Noto Sans Condensed',NS+'Condensed.ttf',NS+'CondensedBold.ttf'],notoX:['Noto Sans ExtraCondensed',NS+'ExtraCondensed.ttf',NS+'ExtraCondensedBold.ttf'],plexMono:['IBM Plex Mono',E+'ibm-plex-mono/400Regular/IBMPlexMono_400Regular.ttf',E+'ibm-plex-mono/700Bold/IBMPlexMono_700Bold.ttf'],mono:['Roboto Mono',E+'roboto-mono/400Regular/RobotoMono_400Regular.ttf',E+'roboto-mono/700Bold/RobotoMono_700Bold.ttf']};
+const FIELDS={
+ d:[['useRange','Діапазон','c'],['from','Від','n'],['to','До','n'],['step','Крок','n'],['pad','Довжина з нулями (0001 → 4)','n'],['prefix','Префікс','t'],['suffix','Суфікс','t'],
+  ['useList','Власний список','c'],['list','Значення, кожне з нового рядка','a'],['file','Додати з .txt / .csv','f'],['copies','Копій кожної етикетки','n'],['codeType','Тип коду','s',['qr','mqr','dm']],['ecc','Корекція помилок QR','s',['L','M','Q','H']],['mqrEcc','Корекція помилок Micro QR','s',['L','M','Q']],['quiet','Тиха зона навколо коду (модулів)','n'],['hint','Data Matrix: корекція помилок (Ріда–Соломона, ECC200) вбудована й не налаштовується.','h'],
+  ['qrFmt','Вміст QR ({v} = значення)','t','w'],['txtFmt','Текст під QR ({v})','t','w']],
+ g:[['preset','','p'],['stW','Етикетка, ширина (мм)','n'],['stH','Етикетка, висота (мм)','n'],['cols','Колонок у блоці','n'],['rows','Рядків у блоці','n'],['rotate','Повернути етикетку на 90°','c'],
+  ['blockW','Блок, ширина (мм)','n'],['blockH','Блок, висота (мм)','n'],['blocksX','Блоків по X','n'],['blocksY','Блоків по Y','n'],
+  ['gapX','Проміжок X (мм)','n'],['gapY','Проміжок Y (мм)','n'],['order','Порядок нумерації','s',['rows','rowsR','snake','cols','colsB','rot']],['mMode','Вирівнювання блоку','s',['edge','center']],
+  ['mX','Відступ збоку (мм)','n'],['mY','Відступ зверху (порожньо = по центру)','n'],['r1','Зсув вгору, ряд блоків 1','n'],['r2','Зсув вгору, ряд 2','n'],['r3','Зсув вгору, ряд 3','n'],
+  ['txtRatio','Частка зони тексту (0–1)','n'],['pt','Шрифт (pt)','n'],['font','Гарнітура','s',Object.keys(FONTS)],['bold','Жирний шрифт','c'],['minPt','Мін. шрифт (pt)','n'],['txtShift','Зсув тексту (мм)','n'],['qrPad','Відступ QR (мм)','n'],['qrScale','Масштаб QR','n']],
+ p:[['test','Надрукувати тестовий аркуш','b'],['paper','Формат паперу','s',[...Object.keys(PAPER),'custom']],['landscape','Альбомна орієнтація','c'],['pageW','Ширина аркуша (мм)','n'],['pageH','Висота аркуша (мм)','n'],['offset','Пропустити перші N комірок','n'],['offX','Зміщення по горизонталі (мм)','n'],['offY','Зміщення по вертикалі (мм)','n'],['borderStyle','Рамки етикеток','s',['solid','dashed','off']],
+  ['bw','Товщина рамки (мм)','n'],['textColor','Колір тексту','k'],['qrColor','Колір QR','k'],['qrBg','Колір фону QR','k'],['labelBg','Колір стікера','k'],['borderColor','Колір рамки','k'],['safe','Безпечна зона принтера (мм)','n'],['showSafe','Показувати безпечну зону','c'],['showGuides','Показувати лінії калібрування','c'],['printGuides','Друкувати лінії калібрування','c'],['gColor','Колір ліній калібрування','k'],['gW','Товщина ліній (мм)','n'],['gOp','Непрозорість ліній (0–1)','n']],
+ a:[['lang','Мова','s',['auto','uk','en','ja','es','zh','de','fr']],['theme','Тема','s',['auto','light','dracula','hcl','hcd']],['about','','i']]};
+const LBL=Object.assign(Object.fromEntries(Object.entries(FONTS).map(([k,v])=>[k,v[0]])),{rows:'по рядках',rot:'повернутий блок',edge:'до краю A4',center:'по центру',solid:'суцільна',dashed:'пунктирна',off:'вимкнено',custom:'Власний розмір',qr:'QR-код',mqr:'Micro QR',dm:'Data Matrix',rowsR:'по рядках, справа наліво',snake:'змійкою',cols:'по колонках, зверху вниз',colsB:'по колонках, знизу вгору',uk:'Українська',en:'English',ja:'日本語',es:'Español',zh:'中文',de:'Deutsch',fr:'Français',auto:'Як у системі',light:'Світла',dracula:'Dracula',hcl:'Висока контрастність (світла)',hcd:'Висока контрастність (темна)'});
+let S=Object.assign({},BASE,JSON.parse(localStorage.getItem('qr2a4.s')||'{}')), items=[], L=null, cur=0, fontBuf=null, timer;
+const custom=()=>JSON.parse(localStorage.getItem('qr2a4.p')||'{}');
+
+/* ---------- ЄДИНЕ ДЖЕРЕЛО ПРАВДИ: координати в мм ---------- */
+function slotXY(o,j,c,r){const x=j%c,y=Math.floor(j/c);
+ return{rows:[x,y],rowsR:[c-1-x,y],snake:[y%2?c-1-x:x,y],cols:[Math.floor(j/r),j%r],colsB:[Math.floor(j/r),r-1-j%r],rot:[y,c-1-x]}[o]||[x,y]}
+const guides=s=>{const o=[];for(let i=1;i<=s.blocksX;i++)o.push([i*s.blockW,0,i*s.blockW,s.pageH]);for(let i=1;i<s.blocksY;i++)o.push([0,i*s.blockH,s.pageW,i*s.blockH]);return o};
+function calculateLayout(s,items,measure){
+ const cw=s.rotate?s.stH:s.stW,ch=s.rotate?s.stW:s.stH,gw=cw*s.cols+s.gapX*(s.cols-1),gh=ch*s.rows+s.gapY*(s.rows-1);
+ const perB=s.cols*s.rows,per=s.blocksX*s.blocksY*perB,off=Math.max(0,s.offset|0),total=off+items.length;
+ const b=s.bw,th=s.stH*s.txtRatio,qz=s.stH-th,Q=Math.min(s.stW-2*b-2*s.qrPad,qz-b-s.qrPad)*s.qrScale;
+ const pages=Array.from({length:Math.max(1,Math.ceil(total/per))},()=>({cells:[]})),sh=[s.r1,s.r2,s.r3];
+ for(let slot=0;slot<total;slot++){
+  const k=slot%per,bi=Math.floor(k/perB),j=k%perB,bx=bi%s.blocksX,by=Math.floor(bi/s.blocksX);
+  const [sx,sy]=slotXY(s.order,j,s.cols,s.rows);
+  const mx=s.mMode==='edge'?(bx===0?s.blockW-gw-s.mX:s.mX):(s.blockW-gw)/2,my=s.mY==null?(s.blockH-gh)/2:s.mY;
+  const x=bx*s.blockW+mx+sx*(cw+s.gapX)+s.offX,y=by*s.blockH+my+sy*(ch+s.gapY)-(sh[by]||0)+s.offY;
+  const c={x,y,w:cw,h:ch,skip:slot<off,out:x<-.01||y<-.01||x+cw>s.pageW+.01||y+ch>s.pageH+.01};
+  if(!c.skip){
+   const it=items[slot-off]; c.qr=it.qr;
+   // локальна система (QR зверху, текст знизу) → поворот на 90° проти годинникової
+   c.q=s.rotate?{x:x+b+s.qrPad,y:y+s.stW-((s.stW-Q)/2+Q),s:Q}:{x:x+(s.stW-Q)/2,y:y+b+s.qrPad,s:Q};
+   let size=s.pt,w=measure(it.txt,size);const max=s.stW-2*b-1;
+   if(w>max)size=Math.max(s.minPt,size*max/w);
+   const bl=qz+th/2+.355*size*PT+s.txtShift;c.t=s.rotate?{str:it.txt,size,x:x+bl,y:y+s.stW/2,rot:1}:{str:it.txt,size,x:x+s.stW/2,y:y+bl,rot:0};
+  }
+  pages[Math.floor(slot/per)].cells.push(c);
+ }
+ return{pages,per};
+}
+function buildItems(s){
+ const v=[],f=(t,x)=>(t||'{v}').split('{v}').join(x);
+ if(s.useRange){const st=Math.max(1,+s.step||1);for(let i=+s.from;i<=+s.to&&v.length<50000;i+=st)v.push((s.prefix||'')+String(i).padStart(s.pad|0,'0')+(s.suffix||''))}
+ if(s.useList)s.list.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>v.push(x));
+ const n=Math.max(1,s.copies|0),o=[];
+ for(const x of v)for(let i=0;i<n;i++)o.push({qr:f(s.qrFmt,x),txt:f(s.txtFmt,x)});
+ return o;
+}
+/* Micro QR + Data Matrix encoders: from the user's offline example (datamatrix-microqr.html), no CDN */
+const ENC=(()=>{
+      function utf8Bytes(str) {
+        return Array.from(new TextEncoder().encode(str));
+      }
+
+      // --- Galois Field GF(256) helper ---
+      function makeGF(poly) {
+        const exp = new Uint8Array(512);
+        const log = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          exp[i] = x;
+          log[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= poly;
+        }
+        for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+        return {
+          mul(a, b) {
+            if (a === 0 || b === 0) return 0;
+            return exp[log[a] + log[b]];
+          },
+          rsEncode(data, ecCount) {
+            let gen = [1];
+            for (let i = 0; i < ecCount; i++) {
+              const next = new Array(gen.length + 1).fill(0);
+              const root = exp[poly === 0x12d ? i + 1 : i];
+              for (let j = 0; j < gen.length; j++) {
+                next[j] ^= gen[j];
+                next[j + 1] ^= this.mul(gen[j], root);
+              }
+              gen = next;
+            }
+            const out = new Uint8Array(ecCount);
+            for (let i = 0; i < data.length; i++) {
+              const factor = data[i] ^ out[0];
+              for (let j = 0; j < ecCount - 1; j++) out[j] = out[j + 1];
+              out[ecCount - 1] = 0;
+              if (factor !== 0) {
+                for (let j = 0; j < ecCount; j++) {
+                  out[j] ^= this.mul(gen[j + 1], factor);
+                }
+              }
+            }
+            return Array.from(out);
+          }
+        };
+      }
+
+      const GF_DM = makeGF(0x12d);
+      const GF_QR = makeGF(0x11d);
+
+      // --- DataMatrix ECC 200 (square single-region symbols: 10x10 .. 26x26) ---
+      const DM_SIZES = [
+        { size: 10, map: 8,  data: 3,  ec: 5  },
+        { size: 12, map: 10, data: 5,  ec: 7  },
+        { size: 14, map: 12, data: 8,  ec: 10 },
+        { size: 16, map: 14, data: 12, ec: 12 },
+        { size: 18, map: 16, data: 18, ec: 14 },
+        { size: 20, map: 18, data: 22, ec: 18 },
+        { size: 22, map: 20, data: 30, ec: 20 },
+        { size: 24, map: 22, data: 36, ec: 24 },
+        { size: 26, map: 24, data: 44, ec: 28 }
+      ];
+
+      function encodeDataMatrixCodewords(str) {
+        const bytes = utf8Bytes(str);
+        const cw = [];
+        let i = 0;
+        while (i < bytes.length) {
+          const b = bytes[i];
+          const next = i + 1 < bytes.length ? bytes[i + 1] : -1;
+          if (b >= 48 && b <= 57 && next >= 48 && next <= 57) {
+            cw.push((b - 48) * 10 + (next - 48) + 130);
+            i += 2;
+          } else if (b < 128) {
+            cw.push(b + 1);
+            i += 1;
+          } else {
+            cw.push(235);
+            cw.push(b - 127);
+            i += 1;
+          }
+        }
+        return cw;
+      }
+
+      function dmPlacement(nrow, ncol) {
+        const array = new Int32Array(nrow * ncol).fill(0);
+        function module(row, col, chr, bit) {
+          if (row < 0) { row += nrow; col += 4 - ((nrow + 4) % 8); }
+          if (col < 0) { col += ncol; row += 4 - ((ncol + 4) % 8); }
+          array[row * ncol + col] = 10 * chr + bit;
+        }
+        function utah(row, col, chr) {
+          module(row - 2, col - 2, chr, 1);
+          module(row - 2, col - 1, chr, 2);
+          module(row - 1, col - 2, chr, 3);
+          module(row - 1, col - 1, chr, 4);
+          module(row - 1, col,     chr, 5);
+          module(row,     col - 2, chr, 6);
+          module(row,     col - 1, chr, 7);
+          module(row,     col,     chr, 8);
+        }
+        function corner1(chr) {
+          module(nrow - 1, 0, chr, 1);
+          module(nrow - 1, 1, chr, 2);
+          module(nrow - 1, 2, chr, 3);
+          module(0, ncol - 2, chr, 4);
+          module(0, ncol - 1, chr, 5);
+          module(1, ncol - 1, chr, 6);
+          module(2, ncol - 1, chr, 7);
+          module(3, ncol - 1, chr, 8);
+        }
+        function corner2(chr) {
+          module(nrow - 3, 0, chr, 1);
+          module(nrow - 2, 0, chr, 2);
+          module(nrow - 1, 0, chr, 3);
+          module(0, ncol - 4, chr, 4);
+          module(0, ncol - 3, chr, 5);
+          module(0, ncol - 2, chr, 6);
+          module(0, ncol - 1, chr, 7);
+          module(1, ncol - 1, chr, 8);
+        }
+        function corner3(chr) {
+          module(nrow - 3, 0, chr, 1);
+          module(nrow - 2, 0, chr, 2);
+          module(nrow - 1, 0, chr, 3);
+          module(0, ncol - 2, chr, 4);
+          module(0, ncol - 1, chr, 5);
+          module(1, ncol - 1, chr, 6);
+          module(2, ncol - 1, chr, 7);
+          module(3, ncol - 1, chr, 8);
+        }
+        function corner4(chr) {
+          module(nrow - 1, 0, chr, 1);
+          module(nrow - 1, ncol - 1, chr, 2);
+          module(0, ncol - 3, chr, 3);
+          module(0, ncol - 2, chr, 4);
+          module(0, ncol - 1, chr, 5);
+          module(1, ncol - 3, chr, 6);
+          module(1, ncol - 2, chr, 7);
+          module(1, ncol - 1, chr, 8);
+        }
+
+        let chr = 1;
+        let row = 4;
+        let col = 0;
+        do {
+          if (row === nrow && col === 0) corner1(chr++);
+          if (row === nrow - 2 && col === 0 && (ncol % 4)) corner2(chr++);
+          if (row === nrow - 2 && col === 0 && (ncol % 8 === 4)) corner3(chr++);
+          if (row === nrow + 4 && col === 2 && !(ncol % 8)) corner4(chr++);
+          do {
+            if (row < nrow && col >= 0 && !array[row * ncol + col]) utah(row, col, chr++);
+            row -= 2;
+            col += 2;
+          } while (row >= 0 && col < ncol);
+          row += 1;
+          col += 3;
+          do {
+            if (row >= 0 && col < ncol && !array[row * ncol + col]) utah(row, col, chr++);
+            row += 2;
+            col -= 2;
+          } while (row < nrow && col >= 0);
+          row += 3;
+          col += 1;
+        } while (row < nrow || col < ncol);
+
+        if (!array[nrow * ncol - 1]) {
+          array[nrow * ncol - 1] = 1;
+          array[nrow * ncol - ncol - 2] = 1;
+        }
+        return array;
+      }
+
+      function generateDataMatrix(text) {
+        if (!text.length) throw new Error("Введите данные.");
+        const cw = encodeDataMatrixCodewords(text);
+        const spec = DM_SIZES.find((s) => cw.length <= s.data);
+        if (!spec) {
+          throw new Error("Слишком длинная строка для встроенного профиля (до 44 кодовых слов).");
+        }
+        if (cw.length < spec.data) {
+          cw.push(129);
+          while (cw.length < spec.data) {
+            const pos = cw.length + 1;
+            let pad = 129 + ((149 * pos) % 253) + 1;
+            if (pad > 254) pad -= 254;
+            cw.push(pad);
+          }
+        }
+        const ec = GF_DM.rsEncode(cw, spec.ec);
+        const stream = cw.concat(ec);
+
+        const n = spec.size;
+        const m = spec.map;
+        const matrix = Array.from({ length: n }, () => new Uint8Array(n));
+
+        for (let x = 0; x < n; x++) {
+          matrix[n - 1][x] = 1;
+          matrix[0][x] = x % 2 === 0 ? 1 : 0;
+        }
+        for (let y = 0; y < n; y++) {
+          matrix[y][0] = 1;
+          matrix[y][n - 1] = y % 2 === 1 ? 1 : 0;
+        }
+
+        const map = dmPlacement(m, m);
+        for (let r = 0; r < m; r++) {
+          for (let c = 0; c < m; c++) {
+            const v = map[r * m + c];
+            let bit = 0;
+            if (v === 1) {
+              bit = 1;
+            } else if (v > 1) {
+              const idx = Math.floor(v / 10) - 1;
+              const b = v % 10;
+              bit = (stream[idx] >> (8 - b)) & 1;
+            }
+            matrix[r + 1][c + 1] = bit;
+          }
+        }
+
+        return {
+          matrix,
+          label: `${n}×${n} модулей · данные ${spec.data} + ECC ${spec.ec}`
+        };
+      }
+
+      // --- MicroQR (ISO/IEC 18004: M1..M4, Level L) ---
+      const ALNUM = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+      const MQR_SPECS = [
+        { ver: 1, size: 11, dataBits: 20,  ec: 2,  numLen: 3, alnumLen: 0, byteLen: 0, fmt: 0, lv: "L" }, // M1: detection only
+        { ver: 2, size: 13, dataBits: 40,  ec: 5,  numLen: 4, alnumLen: 3, byteLen: 0, fmt: 1, lv: "L" },
+        { ver: 2, size: 13, dataBits: 32,  ec: 6,  numLen: 4, alnumLen: 3, byteLen: 0, fmt: 2, lv: "M" },
+        { ver: 3, size: 15, dataBits: 84,  ec: 6,  numLen: 5, alnumLen: 4, byteLen: 4, fmt: 3, lv: "L" },
+        { ver: 3, size: 15, dataBits: 68,  ec: 8,  numLen: 5, alnumLen: 4, byteLen: 4, fmt: 4, lv: "M" },
+        { ver: 4, size: 17, dataBits: 128, ec: 8,  numLen: 6, alnumLen: 5, byteLen: 5, fmt: 5, lv: "L" },
+        { ver: 4, size: 17, dataBits: 112, ec: 10, numLen: 6, alnumLen: 5, byteLen: 5, fmt: 6, lv: "M" },
+        { ver: 4, size: 17, dataBits: 80,  ec: 14, numLen: 6, alnumLen: 5, byteLen: 5, fmt: 7, lv: "Q" }
+      ];
+
+      function pushBits(arr, val, len) {
+        for (let i = len - 1; i >= 0; i--) arr.push((val >> i) & 1);
+      }
+
+      function detectMicroQrMode(text) {
+        if (/^[0-9]+$/.test(text)) return "num";
+        if ([...text].every((ch) => ALNUM.includes(ch))) return "alnum";
+        return "byte";
+      }
+
+      function buildMicroQrBits(text, mode, spec) {
+        const bits = [];
+        const modeBits = spec.ver - 1;
+        if (mode === "num") {
+          if (modeBits > 0) pushBits(bits, 0, modeBits);
+          pushBits(bits, text.length, spec.numLen);
+          for (let i = 0; i < text.length; i += 3) {
+            const chunk = text.slice(i, i + 3);
+            const len = chunk.length === 3 ? 10 : chunk.length === 2 ? 7 : 4;
+            pushBits(bits, parseInt(chunk, 10), len);
+          }
+        } else if (mode === "alnum") {
+          if (!spec.alnumLen) return null;
+          pushBits(bits, 1, modeBits);
+          pushBits(bits, text.length, spec.alnumLen);
+          for (let i = 0; i < text.length; i += 2) {
+            if (i + 1 < text.length) {
+              pushBits(bits, ALNUM.indexOf(text[i]) * 45 + ALNUM.indexOf(text[i + 1]), 11);
+            } else {
+              pushBits(bits, ALNUM.indexOf(text[i]), 6);
+            }
+          }
+        } else {
+          if (!spec.byteLen) return null;
+          const bytes = utf8Bytes(text);
+          pushBits(bits, 2, modeBits);
+          pushBits(bits, bytes.length, spec.byteLen);
+          for (const b of bytes) pushBits(bits, b, 8);
+        }
+
+        const termLen = spec.ver * 2 + 1;
+        if (bits.length > spec.dataBits) return null;
+        for (let i = 0; i < termLen && bits.length < spec.dataBits; i++) bits.push(0);
+        while (bits.length % 8 !== 0 && bits.length < spec.dataBits) bits.push(0);
+
+        const pads = [0xec, 0x11];
+        let p = 0;
+        while (bits.length + 8 <= spec.dataBits) {
+          pushBits(bits, pads[p % 2], 8);
+          p++;
+        }
+        while (bits.length < spec.dataBits) bits.push(0);
+        return bits;
+      }
+
+      function mqrFormatBits(symbolId) {
+        let rem = symbolId << 10;
+        const gen = 0x537;
+        for (let i = 14; i >= 10; i--) {
+          if ((rem >> i) & 1) rem ^= gen << (i - 10);
+        }
+        return ((symbolId << 10) | rem) ^ 0x4445;
+      }
+
+      function mqrPenalty(matrix, reserved) {
+        const n = matrix.length;
+        let sum1 = 0;
+        let sum2 = 0;
+        for (let i = 1; i < n; i++) {
+          if (matrix[i][n - 1]) sum1++;
+          if (matrix[n - 1][i]) sum2++;
+        }
+        return sum1 <= sum2 ? sum1 * 16 + sum2 : sum2 * 16 + sum1;
+      }
+
+      function generateMicroQR(text, lvl) {
+        if (!text.length) throw new Error("Введите данные.");
+        const mode = detectMicroQrMode(text);
+        let chosen = null;
+        let dataBits = null;
+        for (const spec of MQR_SPECS.filter((sp) => sp.lv === (lvl === "M" || lvl === "Q" ? lvl : "L"))) {
+          const bits = buildMicroQrBits(text, mode, spec);
+          if (bits) {
+            chosen = spec;
+            dataBits = bits;
+            break;
+          }
+        }
+        if (!chosen) {
+          throw new Error("Превышен лимит MicroQR (макс. 35 цифр, 21 букв/цифр или 15 байт UTF-8).");
+        }
+
+        const dataCw = [];
+        for (let i = 0; i < dataBits.length; i += 8) {
+          let v = 0;
+          const chunkLen = Math.min(8, dataBits.length - i);
+          for (let j = 0; j < chunkLen; j++) v = (v << 1) | dataBits[i + j];
+          dataCw.push(v);
+        }
+        const ecCw = GF_QR.rsEncode(dataCw, chosen.ec);
+
+        const streamBits = dataBits.slice();
+        for (const b of ecCw) pushBits(streamBits, b, 8);
+
+        const n = chosen.size;
+        const base = Array.from({ length: n }, () => new Uint8Array(n));
+        const reserved = Array.from({ length: n }, () => new Uint8Array(n));
+
+        function setRes(r, c, v) {
+          base[r][c] = v ? 1 : 0;
+          reserved[r][c] = 1;
+        }
+
+        // Finder pattern (7x7) + separator
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const isDark =
+              r < 7 && c < 7 && (
+                r === 0 || r === 6 || c === 0 || c === 6 ||
+                (r >= 2 && r <= 4 && c >= 2 && c <= 4)
+              );
+            setRes(r, c, isDark);
+          }
+        }
+
+        // Timing patterns on row 0 and col 0
+        for (let i = 8; i < n; i++) {
+          const dark = i % 2 === 0;
+          setRes(0, i, dark);
+          setRes(i, 0, dark);
+        }
+
+        // Format area reservation
+        for (let i = 1; i <= 8; i++) setRes(8, i, 0);
+        for (let i = 1; i <= 7; i++) setRes(i, 8, 0);
+
+        // Place data + ECC bits
+        let bitIdx = 0;
+        let upward = true;
+        for (let col = n - 1; col >= 1; col -= 2) {
+          for (let step = 0; step < n; step++) {
+            const row = upward ? n - 1 - step : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = col - dx;
+              if (c < 1 || reserved[row][c]) continue;
+              base[row][c] = bitIdx < streamBits.length ? streamBits[bitIdx++] : 0;
+            }
+          }
+          upward = !upward;
+        }
+
+        const maskFns = [
+          (r, c) => (r % 2) === 0,
+          (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+          (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0,
+          (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0
+        ];
+
+        let bestMatrix = null;
+        let bestMask = 0;
+        let bestScore = -1;
+
+        for (let mask = 0; mask < 4; mask++) {
+          const mat = base.map((row) => row.slice());
+          for (let r = 1; r < n; r++) {
+            for (let c = 1; c < n; c++) {
+              if (!reserved[r][c] && maskFns[mask](r, c)) mat[r][c] ^= 1;
+            }
+          }
+          const fmt = mqrFormatBits((chosen.fmt << 2) | mask);
+          for (let i = 0; i < 8; i++) {
+            mat[8][i + 1] = (fmt >> (14 - i)) & 1;
+          }
+          for (let i = 0; i < 7; i++) {
+            mat[7 - i][8] = (fmt >> (6 - i)) & 1;
+          }
+          const score = mqrPenalty(mat, reserved);
+          if (score > bestScore) {
+            bestScore = score;
+            bestMask = mask;
+            bestMatrix = mat;
+          }
+        }
+
+        const modeName = mode === "num" ? "цифры" : mode === "alnum" ? "алфавитно-цифровой" : "байты UTF-8";
+        return {
+          matrix: bestMatrix,
+          label: `M${chosen.ver} (${n}×${n}) · ${modeName} · маска ${bestMask}`
+        };
+      }
+
+return{dm:generateDataMatrix,mqr:generateMicroQR}})();
+/* Offline QR encoder: QRCode for JavaScript © 2009 Kazuhiko Arase, MIT license (http://www.opensource.org/licenses/mit-license.php),
+   vendored as in qrcode-terminal. “QR Code” is a registered trademark of DENSO WAVE INCORPORATED. */
+const QRLIB=(()=>{const D={
+'QRMode':function(module,exports,require){
+module.exports = {
+MODE_NUMBER :       1 << 0,
+MODE_ALPHA_NUM :    1 << 1,
+MODE_8BIT_BYTE :    1 << 2,
+MODE_KANJI :        1 << 3
+};
+},
+'QRMath':function(module,exports,require){
+var QRMath = {
+glog : function(n) {
+if (n < 1) {
+throw new Error("glog(" + n + ")");
+}
+return QRMath.LOG_TABLE[n];
+},
+gexp : function(n) {
+while (n < 0) {
+n += 255;
+}
+while (n >= 256) {
+n -= 255;
+}
+return QRMath.EXP_TABLE[n];
+},
+EXP_TABLE : new Array(256),
+LOG_TABLE : new Array(256)
+};
+for (var i = 0; i < 8; i++) {
+QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+^ QRMath.EXP_TABLE[i - 5]
+^ QRMath.EXP_TABLE[i - 6]
+^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+module.exports = QRMath;
+},
+'QRPolynomial':function(module,exports,require){
+var QRMath = require('./QRMath');
+function QRPolynomial(num, shift) {
+if (num.length === undefined) {
+throw new Error(num.length + "/" + shift);
+}
+var offset = 0;
+while (offset < num.length && num[offset] === 0) {
+offset++;
+}
+this.num = new Array(num.length - offset + shift);
+for (var i = 0; i < num.length - offset; i++) {
+this.num[i] = num[i + offset];
+}
+}
+QRPolynomial.prototype = {
+get : function(index) {
+return this.num[index];
+},
+getLength : function() {
+return this.num.length;
+},
+multiply : function(e) {
+var num = new Array(this.getLength() + e.getLength() - 1);
+for (var i = 0; i < this.getLength(); i++) {
+for (var j = 0; j < e.getLength(); j++) {
+num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+}
+}
+return new QRPolynomial(num, 0);
+},
+mod : function(e) {
+if (this.getLength() - e.getLength() < 0) {
+return this;
+}
+var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+var num = new Array(this.getLength() );
+for (var i = 0; i < this.getLength(); i++) {
+num[i] = this.get(i);
+}
+for (var x = 0; x < e.getLength(); x++) {
+num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+}
+// recursive call
+return new QRPolynomial(num, 0).mod(e);
+}
+};
+module.exports = QRPolynomial;
+},
+'QRMaskPattern':function(module,exports,require){
+module.exports = {
+PATTERN000 : 0,
+PATTERN001 : 1,
+PATTERN010 : 2,
+PATTERN011 : 3,
+PATTERN100 : 4,
+PATTERN101 : 5,
+PATTERN110 : 6,
+PATTERN111 : 7
+};
+},
+'QR8bitByte':function(module,exports,require){
+var QRMode = require('./QRMode');
+function QR8bitByte(data) {
+this.mode = QRMode.MODE_8BIT_BYTE;
+this.data = data;
+}
+QR8bitByte.prototype = {
+getLength : function() {
+return this.data.length;
+},
+write : function(buffer) {
+for (var i = 0; i < this.data.length; i++) {
+// not JIS ...
+buffer.put(this.data.charCodeAt(i), 8);
+}
+}
+};
+module.exports = QR8bitByte;
+},
+'QRErrorCorrectLevel':function(module,exports,require){
+module.exports = {
+L : 1,
+M : 0,
+Q : 3,
+H : 2
+};
+},
+'QRBitBuffer':function(module,exports,require){
+function QRBitBuffer() {
+this.buffer = [];
+this.length = 0;
+}
+QRBitBuffer.prototype = {
+get : function(index) {
+var bufIndex = Math.floor(index / 8);
+return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+},
+put : function(num, length) {
+for (var i = 0; i < length; i++) {
+this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+}
+},
+getLengthInBits : function() {
+return this.length;
+},
+putBit : function(bit) {
+var bufIndex = Math.floor(this.length / 8);
+if (this.buffer.length <= bufIndex) {
+this.buffer.push(0);
+}
+if (bit) {
+this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+}
+this.length++;
+}
+};
+module.exports = QRBitBuffer;
+},
+'QRRSBlock':function(module,exports,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+function QRRSBlock(totalCount, dataCount) {
+this.totalCount = totalCount;
+this.dataCount  = dataCount;
+}
+QRRSBlock.RS_BLOCK_TABLE = [
+// L
+// M
+// Q
+// H
+// 1
+[1, 26, 19],
+[1, 26, 16],
+[1, 26, 13],
+[1, 26, 9],
+// 2
+[1, 44, 34],
+[1, 44, 28],
+[1, 44, 22],
+[1, 44, 16],
+// 3
+[1, 70, 55],
+[1, 70, 44],
+[2, 35, 17],
+[2, 35, 13],
+// 4		
+[1, 100, 80],
+[2, 50, 32],
+[2, 50, 24],
+[4, 25, 9],
+// 5
+[1, 134, 108],
+[2, 67, 43],
+[2, 33, 15, 2, 34, 16],
+[2, 33, 11, 2, 34, 12],
+// 6
+[2, 86, 68],
+[4, 43, 27],
+[4, 43, 19],
+[4, 43, 15],
+// 7		
+[2, 98, 78],
+[4, 49, 31],
+[2, 32, 14, 4, 33, 15],
+[4, 39, 13, 1, 40, 14],
+// 8
+[2, 121, 97],
+[2, 60, 38, 2, 61, 39],
+[4, 40, 18, 2, 41, 19],
+[4, 40, 14, 2, 41, 15],
+// 9
+[2, 146, 116],
+[3, 58, 36, 2, 59, 37],
+[4, 36, 16, 4, 37, 17],
+[4, 36, 12, 4, 37, 13],
+// 10		
+[2, 86, 68, 2, 87, 69],
+[4, 69, 43, 1, 70, 44],
+[6, 43, 19, 2, 44, 20],
+[6, 43, 15, 2, 44, 16],
+// 11
+[4, 101, 81],
+[1, 80, 50, 4, 81, 51],
+[4, 50, 22, 4, 51, 23],
+[3, 36, 12, 8, 37, 13],
+// 12
+[2, 116, 92, 2, 117, 93],
+[6, 58, 36, 2, 59, 37],
+[4, 46, 20, 6, 47, 21],
+[7, 42, 14, 4, 43, 15],
+// 13
+[4, 133, 107],
+[8, 59, 37, 1, 60, 38],
+[8, 44, 20, 4, 45, 21],
+[12, 33, 11, 4, 34, 12],
+// 14
+[3, 145, 115, 1, 146, 116],
+[4, 64, 40, 5, 65, 41],
+[11, 36, 16, 5, 37, 17],
+[11, 36, 12, 5, 37, 13],
+// 15
+[5, 109, 87, 1, 110, 88],
+[5, 65, 41, 5, 66, 42],
+[5, 54, 24, 7, 55, 25],
+[11, 36, 12],
+// 16
+[5, 122, 98, 1, 123, 99],
+[7, 73, 45, 3, 74, 46],
+[15, 43, 19, 2, 44, 20],
+[3, 45, 15, 13, 46, 16],
+// 17
+[1, 135, 107, 5, 136, 108],
+[10, 74, 46, 1, 75, 47],
+[1, 50, 22, 15, 51, 23],
+[2, 42, 14, 17, 43, 15],
+// 18
+[5, 150, 120, 1, 151, 121],
+[9, 69, 43, 4, 70, 44],
+[17, 50, 22, 1, 51, 23],
+[2, 42, 14, 19, 43, 15],
+// 19
+[3, 141, 113, 4, 142, 114],
+[3, 70, 44, 11, 71, 45],
+[17, 47, 21, 4, 48, 22],
+[9, 39, 13, 16, 40, 14],
+// 20
+[3, 135, 107, 5, 136, 108],
+[3, 67, 41, 13, 68, 42],
+[15, 54, 24, 5, 55, 25],
+[15, 43, 15, 10, 44, 16],
+// 21
+[4, 144, 116, 4, 145, 117],
+[17, 68, 42],
+[17, 50, 22, 6, 51, 23],
+[19, 46, 16, 6, 47, 17],
+// 22
+[2, 139, 111, 7, 140, 112],
+[17, 74, 46],
+[7, 54, 24, 16, 55, 25],
+[34, 37, 13],
+// 23
+[4, 151, 121, 5, 152, 122],
+[4, 75, 47, 14, 76, 48],
+[11, 54, 24, 14, 55, 25],
+[16, 45, 15, 14, 46, 16],
+// 24
+[6, 147, 117, 4, 148, 118],
+[6, 73, 45, 14, 74, 46],
+[11, 54, 24, 16, 55, 25],
+[30, 46, 16, 2, 47, 17],
+// 25
+[8, 132, 106, 4, 133, 107],
+[8, 75, 47, 13, 76, 48],
+[7, 54, 24, 22, 55, 25],
+[22, 45, 15, 13, 46, 16],
+// 26
+[10, 142, 114, 2, 143, 115],
+[19, 74, 46, 4, 75, 47],
+[28, 50, 22, 6, 51, 23],
+[33, 46, 16, 4, 47, 17],
+// 27
+[8, 152, 122, 4, 153, 123],
+[22, 73, 45, 3, 74, 46],
+[8, 53, 23, 26, 54, 24],
+[12, 45, 15, 28, 46, 16],
+// 28
+[3, 147, 117, 10, 148, 118],
+[3, 73, 45, 23, 74, 46],
+[4, 54, 24, 31, 55, 25],
+[11, 45, 15, 31, 46, 16],
+// 29
+[7, 146, 116, 7, 147, 117],
+[21, 73, 45, 7, 74, 46],
+[1, 53, 23, 37, 54, 24],
+[19, 45, 15, 26, 46, 16],
+// 30
+[5, 145, 115, 10, 146, 116],
+[19, 75, 47, 10, 76, 48],
+[15, 54, 24, 25, 55, 25],
+[23, 45, 15, 25, 46, 16],
+// 31
+[13, 145, 115, 3, 146, 116],
+[2, 74, 46, 29, 75, 47],
+[42, 54, 24, 1, 55, 25],
+[23, 45, 15, 28, 46, 16],
+// 32
+[17, 145, 115],
+[10, 74, 46, 23, 75, 47],
+[10, 54, 24, 35, 55, 25],
+[19, 45, 15, 35, 46, 16],
+// 33
+[17, 145, 115, 1, 146, 116],
+[14, 74, 46, 21, 75, 47],
+[29, 54, 24, 19, 55, 25],
+[11, 45, 15, 46, 46, 16],
+// 34
+[13, 145, 115, 6, 146, 116],
+[14, 74, 46, 23, 75, 47],
+[44, 54, 24, 7, 55, 25],
+[59, 46, 16, 1, 47, 17],
+// 35
+[12, 151, 121, 7, 152, 122],
+[12, 75, 47, 26, 76, 48],
+[39, 54, 24, 14, 55, 25],
+[22, 45, 15, 41, 46, 16],
+// 36
+[6, 151, 121, 14, 152, 122],
+[6, 75, 47, 34, 76, 48],
+[46, 54, 24, 10, 55, 25],
+[2, 45, 15, 64, 46, 16],
+// 37
+[17, 152, 122, 4, 153, 123],
+[29, 74, 46, 14, 75, 47],
+[49, 54, 24, 10, 55, 25],
+[24, 45, 15, 46, 46, 16],
+// 38
+[4, 152, 122, 18, 153, 123],
+[13, 74, 46, 32, 75, 47],
+[48, 54, 24, 14, 55, 25],
+[42, 45, 15, 32, 46, 16],
+// 39
+[20, 147, 117, 4, 148, 118],
+[40, 75, 47, 7, 76, 48],
+[43, 54, 24, 22, 55, 25],
+[10, 45, 15, 67, 46, 16],
+// 40
+[19, 148, 118, 6, 149, 119],
+[18, 75, 47, 31, 76, 48],
+[34, 54, 24, 34, 55, 25],
+[20, 45, 15, 61, 46, 16]
+];
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+if (rsBlock === undefined) {
+throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+}
+var length = rsBlock.length / 3;
+var list = [];
+for (var i = 0; i < length; i++) {
+var count = rsBlock[i * 3 + 0];
+var totalCount = rsBlock[i * 3 + 1];
+var dataCount  = rsBlock[i * 3 + 2];
+for (var j = 0; j < count; j++) {
+list.push(new QRRSBlock(totalCount, dataCount) );	
+}
+}
+return list;
+};
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+switch(errorCorrectLevel) {
+case QRErrorCorrectLevel.L :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+case QRErrorCorrectLevel.M :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+case QRErrorCorrectLevel.Q :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+case QRErrorCorrectLevel.H :
+return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+default :
+return undefined;
+}
+};
+module.exports = QRRSBlock;
+},
+'QRUtil':function(module,exports,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+var QRUtil = {
+PATTERN_POSITION_TABLE : [
+[],
+[6, 18],
+[6, 22],
+[6, 26],
+[6, 30],
+[6, 34],
+[6, 22, 38],
+[6, 24, 42],
+[6, 26, 46],
+[6, 28, 50],
+[6, 30, 54],        
+[6, 32, 58],
+[6, 34, 62],
+[6, 26, 46, 66],
+[6, 26, 48, 70],
+[6, 26, 50, 74],
+[6, 30, 54, 78],
+[6, 30, 56, 82],
+[6, 30, 58, 86],
+[6, 34, 62, 90],
+[6, 28, 50, 72, 94],
+[6, 26, 50, 74, 98],
+[6, 30, 54, 78, 102],
+[6, 28, 54, 80, 106],
+[6, 32, 58, 84, 110],
+[6, 30, 58, 86, 114],
+[6, 34, 62, 90, 118],
+[6, 26, 50, 74, 98, 122],
+[6, 30, 54, 78, 102, 126],
+[6, 26, 52, 78, 104, 130],
+[6, 30, 56, 82, 108, 134],
+[6, 34, 60, 86, 112, 138],
+[6, 30, 58, 86, 114, 142],
+[6, 34, 62, 90, 118, 146],
+[6, 30, 54, 78, 102, 126, 150],
+[6, 24, 50, 76, 102, 128, 154],
+[6, 28, 54, 80, 106, 132, 158],
+[6, 32, 58, 84, 110, 136, 162],
+[6, 26, 54, 82, 110, 138, 166],
+[6, 30, 58, 86, 114, 142, 170]
+],
+G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+getBCHTypeInfo : function(data) {
+var d = data << 10;
+while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+}
+return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+},
+getBCHTypeNumber : function(data) {
+var d = data << 12;
+while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+}
+return (data << 12) | d;
+},
+getBCHDigit : function(data) {
+var digit = 0;
+while (data !== 0) {
+digit++;
+data >>>= 1;
+}
+return digit;
+},
+getPatternPosition : function(typeNumber) {
+return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+},
+getMask : function(maskPattern, i, j) {
+switch (maskPattern) {
+case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+default :
+throw new Error("bad maskPattern:" + maskPattern);
+}
+},
+getErrorCorrectPolynomial : function(errorCorrectLength) {
+var a = new QRPolynomial([1], 0);
+for (var i = 0; i < errorCorrectLength; i++) {
+a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+}
+return a;
+},
+getLengthInBits : function(mode, type) {
+if (1 <= type && type < 10) {
+// 1 - 9
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 10;
+case QRMode.MODE_ALPHA_NUM  : return 9;
+case QRMode.MODE_8BIT_BYTE  : return 8;
+case QRMode.MODE_KANJI      : return 8;
+default :
+throw new Error("mode:" + mode);
+}
+} else if (type < 27) {
+// 10 - 26
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 12;
+case QRMode.MODE_ALPHA_NUM  : return 11;
+case QRMode.MODE_8BIT_BYTE  : return 16;
+case QRMode.MODE_KANJI      : return 10;
+default :
+throw new Error("mode:" + mode);
+}
+} else if (type < 41) {
+// 27 - 40
+switch(mode) {
+case QRMode.MODE_NUMBER     : return 14;
+case QRMode.MODE_ALPHA_NUM  : return 13;
+case QRMode.MODE_8BIT_BYTE  : return 16;
+case QRMode.MODE_KANJI      : return 12;
+default :
+throw new Error("mode:" + mode);
+}
+} else {
+throw new Error("type:" + type);
+}
+},
+getLostPoint : function(qrCode) {
+var moduleCount = qrCode.getModuleCount();
+var lostPoint = 0;
+var row = 0; 
+var col = 0;
+// LEVEL1
+for (row = 0; row < moduleCount; row++) {
+for (col = 0; col < moduleCount; col++) {
+var sameCount = 0;
+var dark = qrCode.isDark(row, col);
+for (var r = -1; r <= 1; r++) {
+if (row + r < 0 || moduleCount <= row + r) {
+continue;
+}
+for (var c = -1; c <= 1; c++) {
+if (col + c < 0 || moduleCount <= col + c) {
+continue;
+}
+if (r === 0 && c === 0) {
+continue;
+}
+if (dark === qrCode.isDark(row + r, col + c) ) {
+sameCount++;
+}
+}
+}
+if (sameCount > 5) {
+lostPoint += (3 + sameCount - 5);
+}
+}
+}
+// LEVEL2
+for (row = 0; row < moduleCount - 1; row++) {
+for (col = 0; col < moduleCount - 1; col++) {
+var count = 0;
+if (qrCode.isDark(row,     col    ) ) count++;
+if (qrCode.isDark(row + 1, col    ) ) count++;
+if (qrCode.isDark(row,     col + 1) ) count++;
+if (qrCode.isDark(row + 1, col + 1) ) count++;
+if (count === 0 || count === 4) {
+lostPoint += 3;
+}
+}
+}
+// LEVEL3
+for (row = 0; row < moduleCount; row++) {
+for (col = 0; col < moduleCount - 6; col++) {
+if (qrCode.isDark(row, col) && 
+!qrCode.isDark(row, col + 1) && 
+qrCode.isDark(row, col + 2) && 
+qrCode.isDark(row, col + 3) && 
+qrCode.isDark(row, col + 4) && 
+!qrCode.isDark(row, col + 5) && 
+qrCode.isDark(row, col + 6) ) {
+lostPoint += 40;
+}
+}
+}
+for (col = 0; col < moduleCount; col++) {
+for (row = 0; row < moduleCount - 6; row++) {
+if (qrCode.isDark(row, col) &&
+!qrCode.isDark(row + 1, col) &&
+qrCode.isDark(row + 2, col) &&
+qrCode.isDark(row + 3, col) &&
+qrCode.isDark(row + 4, col) &&
+!qrCode.isDark(row + 5, col) &&
+qrCode.isDark(row + 6, col) ) {
+lostPoint += 40;
+}
+}
+}
+// LEVEL4
+var darkCount = 0;
+for (col = 0; col < moduleCount; col++) {
+for (row = 0; row < moduleCount; row++) {
+if (qrCode.isDark(row, col) ) {
+darkCount++;
+}
+}
+}
+var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+lostPoint += ratio * 10;
+return lostPoint;       
+}
+};
+module.exports = QRUtil;
+},
+'index':function(module,exports,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+function QRCode(typeNumber, errorCorrectLevel) {
+this.typeNumber = typeNumber;
+this.errorCorrectLevel = errorCorrectLevel;
+this.modules = null;
+this.moduleCount = 0;
+this.dataCache = null;
+this.dataList = [];
+}
+QRCode.prototype = {
+addData : function(data) {
+var newData = new QR8bitByte(data);
+this.dataList.push(newData);
+this.dataCache = null;
+},
+isDark : function(row, col) {
+if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+throw new Error(row + "," + col);
+}
+return this.modules[row][col];
+},
+getModuleCount : function() {
+return this.moduleCount;
+},
+make : function() {
+// Calculate automatically typeNumber if provided is < 1
+if (this.typeNumber < 1 ){
+var typeNumber = 1;
+for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+var buffer = new QRBitBuffer();
+var totalDataCount = 0;
+for (var i = 0; i < rsBlocks.length; i++) {
+totalDataCount += rsBlocks[i].dataCount;
+}
+for (var x = 0; x < this.dataList.length; x++) {
+var data = this.dataList[x];
+buffer.put(data.mode, 4);
+buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+data.write(buffer);
+}
+if (buffer.getLengthInBits() <= totalDataCount * 8)
+break;
+}
+this.typeNumber = typeNumber;
+}
+this.makeImpl(false, this.getBestMaskPattern() );
+},
+makeImpl : function(test, maskPattern) {
+this.moduleCount = this.typeNumber * 4 + 17;
+this.modules = new Array(this.moduleCount);
+for (var row = 0; row < this.moduleCount; row++) {
+this.modules[row] = new Array(this.moduleCount);
+for (var col = 0; col < this.moduleCount; col++) {
+this.modules[row][col] = null;//(col + row) % 3;
+}
+}
+this.setupPositionProbePattern(0, 0);
+this.setupPositionProbePattern(this.moduleCount - 7, 0);
+this.setupPositionProbePattern(0, this.moduleCount - 7);
+this.setupPositionAdjustPattern();
+this.setupTimingPattern();
+this.setupTypeInfo(test, maskPattern);
+if (this.typeNumber >= 7) {
+this.setupTypeNumber(test);
+}
+if (this.dataCache === null) {
+this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+}
+this.mapData(this.dataCache, maskPattern);
+},
+setupPositionProbePattern : function(row, col)  {
+for (var r = -1; r <= 7; r++) {
+if (row + r <= -1 || this.moduleCount <= row + r) continue;
+for (var c = -1; c <= 7; c++) {
+if (col + c <= -1 || this.moduleCount <= col + c) continue;
+if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+(0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+(2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+this.modules[row + r][col + c] = true;
+} else {
+this.modules[row + r][col + c] = false;
+}
+}		
+}		
+},
+getBestMaskPattern : function() {
+var minLostPoint = 0;
+var pattern = 0;
+for (var i = 0; i < 8; i++) {
+this.makeImpl(true, i);
+var lostPoint = QRUtil.getLostPoint(this);
+if (i === 0 || minLostPoint >  lostPoint) {
+minLostPoint = lostPoint;
+pattern = i;
+}
+}
+return pattern;
+},
+createMovieClip : function(target_mc, instance_name, depth) {
+var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+var cs = 1;
+this.make();
+for (var row = 0; row < this.modules.length; row++) {
+var y = row * cs;
+for (var col = 0; col < this.modules[row].length; col++) {
+var x = col * cs;
+var dark = this.modules[row][col];
+if (dark) {
+qr_mc.beginFill(0, 100);
+qr_mc.moveTo(x, y);
+qr_mc.lineTo(x + cs, y);
+qr_mc.lineTo(x + cs, y + cs);
+qr_mc.lineTo(x, y + cs);
+qr_mc.endFill();
+}
+}
+}
+return qr_mc;
+},
+setupTimingPattern : function() {
+for (var r = 8; r < this.moduleCount - 8; r++) {
+if (this.modules[r][6] !== null) {
+continue;
+}
+this.modules[r][6] = (r % 2 === 0);
+}
+for (var c = 8; c < this.moduleCount - 8; c++) {
+if (this.modules[6][c] !== null) {
+continue;
+}
+this.modules[6][c] = (c % 2 === 0);
+}
+},
+setupPositionAdjustPattern : function() {
+var pos = QRUtil.getPatternPosition(this.typeNumber);
+for (var i = 0; i < pos.length; i++) {
+for (var j = 0; j < pos.length; j++) {
+var row = pos[i];
+var col = pos[j];
+if (this.modules[row][col] !== null) {
+continue;
+}
+for (var r = -2; r <= 2; r++) {
+for (var c = -2; c <= 2; c++) {
+if (Math.abs(r) === 2 || 
+Math.abs(c) === 2 ||
+(r === 0 && c === 0) ) {
+this.modules[row + r][col + c] = true;
+} else {
+this.modules[row + r][col + c] = false;
+}
+}
+}
+}
+}
+},
+setupTypeNumber : function(test) {
+var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+var mod;
+for (var i = 0; i < 18; i++) {
+mod = (!test && ( (bits >> i) & 1) === 1);
+this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+}
+for (var x = 0; x < 18; x++) {
+mod = (!test && ( (bits >> x) & 1) === 1);
+this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+}
+},
+setupTypeInfo : function(test, maskPattern) {
+var data = (this.errorCorrectLevel << 3) | maskPattern;
+var bits = QRUtil.getBCHTypeInfo(data);
+var mod;
+// vertical		
+for (var v = 0; v < 15; v++) {
+mod = (!test && ( (bits >> v) & 1) === 1);
+if (v < 6) {
+this.modules[v][8] = mod;
+} else if (v < 8) {
+this.modules[v + 1][8] = mod;
+} else {
+this.modules[this.moduleCount - 15 + v][8] = mod;
+}
+}
+// horizontal
+for (var h = 0; h < 15; h++) {
+mod = (!test && ( (bits >> h) & 1) === 1);
+if (h < 8) {
+this.modules[8][this.moduleCount - h - 1] = mod;
+} else if (h < 9) {
+this.modules[8][15 - h - 1 + 1] = mod;
+} else {
+this.modules[8][15 - h - 1] = mod;
+}
+}
+// fixed module
+this.modules[this.moduleCount - 8][8] = (!test);
+},
+mapData : function(data, maskPattern) {
+var inc = -1;
+var row = this.moduleCount - 1;
+var bitIndex = 7;
+var byteIndex = 0;
+for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+if (col === 6) col--;
+while (true) {
+for (var c = 0; c < 2; c++) {
+if (this.modules[row][col - c] === null) {
+var dark = false;
+if (byteIndex < data.length) {
+dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+}
+var mask = QRUtil.getMask(maskPattern, row, col - c);
+if (mask) {
+dark = !dark;
+}
+this.modules[row][col - c] = dark;
+bitIndex--;
+if (bitIndex === -1) {
+byteIndex++;
+bitIndex = 7;
+}
+}
+}
+row += inc;
+if (row < 0 || this.moduleCount <= row) {
+row -= inc;
+inc = -inc;
+break;
+}
+}
+}
+}
+};
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+var buffer = new QRBitBuffer();
+for (var i = 0; i < dataList.length; i++) {
+var data = dataList[i];
+buffer.put(data.mode, 4);
+buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+data.write(buffer);
+}
+// calc num max data.
+var totalDataCount = 0;
+for (var x = 0; x < rsBlocks.length; x++) {
+totalDataCount += rsBlocks[x].dataCount;
+}
+if (buffer.getLengthInBits() > totalDataCount * 8) {
+throw new Error("code length overflow. (" + 
+buffer.getLengthInBits() + 
+">" +  
+totalDataCount * 8 + 
+")");
+}
+// end code
+if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+buffer.put(0, 4);
+}
+// padding
+while (buffer.getLengthInBits() % 8 !== 0) {
+buffer.putBit(false);
+}
+// padding
+while (true) {
+if (buffer.getLengthInBits() >= totalDataCount * 8) {
+break;
+}
+buffer.put(QRCode.PAD0, 8);
+if (buffer.getLengthInBits() >= totalDataCount * 8) {
+break;
+}
+buffer.put(QRCode.PAD1, 8);
+}
+return QRCode.createBytes(buffer, rsBlocks);
+};
+QRCode.createBytes = function(buffer, rsBlocks) {
+var offset = 0;
+var maxDcCount = 0;
+var maxEcCount = 0;
+var dcdata = new Array(rsBlocks.length);
+var ecdata = new Array(rsBlocks.length);
+for (var r = 0; r < rsBlocks.length; r++) {
+var dcCount = rsBlocks[r].dataCount;
+var ecCount = rsBlocks[r].totalCount - dcCount;
+maxDcCount = Math.max(maxDcCount, dcCount);
+maxEcCount = Math.max(maxEcCount, ecCount);
+dcdata[r] = new Array(dcCount);
+for (var i = 0; i < dcdata[r].length; i++) {
+dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+}
+offset += dcCount;
+var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+var modPoly = rawPoly.mod(rsPoly);
+ecdata[r] = new Array(rsPoly.getLength() - 1);
+for (var x = 0; x < ecdata[r].length; x++) {
+var modIndex = x + modPoly.getLength() - ecdata[r].length;
+ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+}
+}
+var totalCodeCount = 0;
+for (var y = 0; y < rsBlocks.length; y++) {
+totalCodeCount += rsBlocks[y].totalCount;
+}
+var data = new Array(totalCodeCount);
+var index = 0;
+for (var z = 0; z < maxDcCount; z++) {
+for (var s = 0; s < rsBlocks.length; s++) {
+if (z < dcdata[s].length) {
+data[index++] = dcdata[s][z];
+}
+}
+}
+for (var xx = 0; xx < maxEcCount; xx++) {
+for (var t = 0; t < rsBlocks.length; t++) {
+if (xx < ecdata[t].length) {
+data[index++] = ecdata[t][xx];
+}
+}
+}
+return data;
+};
+module.exports = QRCode;
+}
+},M={},req=n=>{n=n.replace('./','');if(!M[n]){const m={exports:{}};M[n]=m;D[n](m,m.exports,req)}return M[n].exports};
+return{QRCode:req('index'),LV:req('QRErrorCorrectLevel')}})();
+const qc={};
+function qrRuns(t){ // горизонтальні серії темних модулів для QR / Micro QR / Data Matrix
+ const key=S.codeType+S.ecc+S.mqrEcc+'|'+t;if(key in qc)return qc[key];
+ let r=null;try{let n,dk;
+  if(S.codeType==='qr'){const q=new QRLIB.QRCode(-1,QRLIB.LV[S.ecc]);q.addData(String.fromCharCode(...new TextEncoder().encode(t)));q.make();n=q.getModuleCount();dk=(y,x)=>q.isDark(y,x)}
+  else{const m=ENC[S.codeType](t,S.mqrEcc).matrix;n=m.length;dk=(y,x)=>m[y][x]}
+  const runs=[];for(let y=0;y<n;y++){for(let x=0;x<n;){if(!dk(y,x)){x++;continue}let e=x;while(e<n&&dk(y,e))e++;runs.push([y,x,e-x]);x=e}}
+  r={n,runs}}catch(e){}
+ return qc[key]=r;
+}
+function qrRects(c){ // координати модулів = той самий поворот на 90°, що й у layout
+ const q=qrRuns(c.qr);if(!q)return[];const Z=+S.quiet||0,m=c.q.s/(q.n+2*Z);
+ return q.runs.map(([r,x,l])=>S.rotate?[c.q.x+(r+Z)*m,c.q.y+c.q.s-(x+Z+l)*m,m,l*m]:[c.q.x+(x+Z)*m,c.q.y+(r+Z)*m,l*m,m]);
+}
+const EN={"Корекція помилок Micro QR":"Micro QR error correction","Data Matrix: корекція помилок (Ріда–Соломона, ECC200) вбудована й не налаштовується.":"Data Matrix: error correction (Reed–Solomon, ECC200) is built in and not configurable.","Колір стікера":"Sticker color","Колір фону QR":"QR background color","Формат паперу":"Paper size","Альбомна орієнтація":"Landscape","Ширина аркуша (мм)":"Sheet width (mm)","Висота аркуша (мм)":"Sheet height (mm)","Повернути етикетку на 90°":"Rotate label 90°","Власний розмір":"Custom size","Скрипти QR2A4":"QR2A4 scripts","Популярні аркуші":"Popular sheets","Перегляд":"Preview","Налаштування":"Settings","Дані": "Data", "Сітка та пресети": "Grid & presets", "Друк і калібрування": "Print & calibration", "Про сайт": "About", "Завантажити PDF": "Download PDF", "У налаштуваннях принтера оберіть «Масштаб: 100% / Реальний розмір» — без «Вмістити на сторінку».": "In printer settings choose “Scale: 100% / Actual size” — not “Fit to page”.", "Надрукувати тестовий аркуш": "Print test sheet", "Вписати в екран": "Fit to screen", "100% реальний розмір": "100% actual size", "Діапазон": "Range", "Від": "From", "До": "To", "Крок": "Step", "Довжина з нулями (0001 → 4)": "Zero-padded length (0001 → 4)", "Префікс": "Prefix", "Суфікс": "Suffix", "Власний список": "Custom list", "Значення, кожне з нового рядка": "Values, one per line", "Додати з .txt / .csv": "Add from .txt / .csv", "Копій кожної етикетки": "Copies of each label", "Корекція помилок QR": "QR error correction", "Вміст QR ({v} = значення)": "QR content ({v} = value)", "Текст під QR ({v})": "Text under QR ({v})", "Пресет": "Preset", "Зберегти свій…": "Save as…", "Видалити свій": "Delete custom", "Експорт JSON": "Export JSON", "Імпорт JSON": "Import JSON", "Етикетка, ширина (мм)": "Label width (mm)", "Етикетка, висота (мм)": "Label height (mm)", "Колонок у блоці": "Columns per block", "Рядків у блоці": "Rows per block", "Блок, ширина (мм)": "Block width (mm)", "Блок, висота (мм)": "Block height (mm)", "Блоків по X": "Blocks across", "Блоків по Y": "Blocks down", "Проміжок X (мм)": "Gap X (mm)", "Проміжок Y (мм)": "Gap Y (mm)", "Порядок нумерації": "Numbering order", "Вирівнювання блоку": "Block alignment", "Відступ збоку (мм)": "Side margin (mm)", "Відступ зверху (порожньо = по центру)": "Top margin (empty = centered)", "Зсув вгору, ряд блоків 1": "Shift up, block row 1", "Зсув вгору, ряд 2": "Shift up, row 2", "Зсув вгору, ряд 3": "Shift up, row 3", "Частка зони тексту (0–1)": "Text zone share (0–1)", "Шрифт (pt)": "Font size (pt)", "Гарнітура": "Typeface", "Жирний шрифт": "Bold", "Мін. шрифт (pt)": "Min font size (pt)", "Зсув тексту (мм)": "Text shift (mm)", "Відступ QR (мм)": "QR padding (mm)", "Масштаб QR": "QR scale", "Пропустити перші N комірок": "Skip first N cells", "Зміщення по горизонталі (мм)": "Horizontal offset (mm)", "Зміщення по вертикалі (мм)": "Vertical offset (mm)", "Рамки етикеток": "Label borders", "Товщина рамки (мм)": "Border width (mm)", "Колір тексту": "Text color", "Колір QR": "QR color", "Колір рамки": "Border color", "Безпечна зона принтера (мм)": "Printer safe zone (mm)", "Показувати безпечну зону": "Show safe zone", "Показувати лінії калібрування": "Show calibration lines", "Друкувати лінії калібрування": "Print calibration lines", "Колір ліній калібрування": "Calibration line color", "Товщина ліній (мм)": "Line width (mm)", "Непрозорість ліній (0–1)": "Line opacity (0–1)", "Мова": "Language", "Тема": "Theme", "по рядках": "by rows", "повернутий блок": "rotated block", "до краю A4": "to A4 edge", "по центру": "centered", "суцільна": "solid", "пунктирна": "dashed", "вимкнено": "off", "по рядках, справа наліво": "by rows, right to left", "змійкою": "snake", "по колонках, зверху вниз": "by columns, top to bottom", "по колонках, знизу вгору": "by columns, bottom to top", "Як у системі": "System default", "Світла": "Light", "Висока контрастність (світла)": "High contrast (light)", "Висока контрастність (темна)": "High contrast (dark)", "— змінено вручну —": "— edited manually —", "Мої пресети": "My presets", "Назва пресету": "Preset name", "Пропущено": "Skipped", "Сторінка %1 із %2": "Page %1 of %2", "%1 етикеток · %2 арк.": "%1 labels · %2 sheets", "24 шт. · 2×2 у блоці (38×42 мм)": "24 labels · 2×2 per block (38×42 mm)", "54 шт. · 3×3 у блоці (25×28 мм)": "54 labels · 3×3 per block (25×28 mm)", "216 шт. · 6×6 (13,5×15,7 мм), Micro QR": "216 labels · 6×6 (13.5×15.7 mm), Micro QR", "216 шт. · 6×6 (13,5×15,7 мм), Data Matrix": "216 labels · 6×6 (13.5×15.7 mm), Data Matrix", "QR-код": "QR code", "Тип коду": "Code type", "Тиха зона навколо коду (модулів)": "Quiet zone around code (modules)", "Не вдалося закодувати «%1» обраним типом коду (задовгий рядок).": "Could not encode “%1” with the selected code type (string too long).", "Немає даних для друку: увімкніть діапазон або список.": "Nothing to print: enable the range or the list.", "Не вдалося завантажити шрифт. Перевірте інтернет-з’єднання.": "Could not load the font. Check your internet connection.", "Невірний файл налаштувань.": "Invalid settings file.", "Генеруйте стікери для інвентаризації, використовуючи самоклейний папір для ТТН (А4, 105х99 мм).": "A4 sticker sheet generator (6 stickers per sheet — 105×99 mm blocks).", "Файли створюються локально у вашому браузері — дані та PDF нікуди не надсилаються. Локально зберігаються лише налаштування та ваші пресети (localStorage).": "Files are generated locally in your browser — your data and PDFs are never uploaded. Only settings and your presets are stored locally (localStorage).", "Ліцензія: MIT.": "License: MIT.", "Вихідний код:": "Source code:", "QR2A4 — генератор QR-стікерів для друку на А4 (PDF онлайн)": "QR2A4 — QR sticker generator for A4 sheets (online PDF)", "Генеруйте стікери для інвентаризації, використовуючи самоклейний папір для ТТН (А4, 105х99 мм). QR-коди у векторному PDF, повністю в браузері, безкоштовно.": "A4 sticker sheet generator (6 stickers per sheet — 105×99 mm blocks). Vector PDF with QR codes, fully in your browser, free. License: MIT."};
+const X={"Дані": ["データ", "Datos", "数据", "Daten", "Données"], "Сітка та пресети": ["グリッドとプリセット", "Cuadrícula y ajustes", "网格与预设", "Raster & Vorlagen", "Grille et préréglages"], "Друк і калібрування": ["印刷と調整", "Impresión y calibración", "打印与校准", "Druck & Kalibrierung", "Impression et calibrage"], "Про сайт": ["サイトについて", "Acerca de", "关于", "Über", "À propos"], "Завантажити PDF": ["PDFをダウンロード", "Descargar PDF", "下载 PDF", "PDF herunterladen", "Télécharger le PDF"], "Надрукувати тестовий аркуш": ["テストシートを印刷", "Imprimir hoja de prueba", "打印测试页", "Testseite drucken", "Imprimer une feuille de test"], "Вписати в екран": ["画面に合わせる", "Ajustar a la pantalla", "适应屏幕", "An Bildschirm anpassen", "Ajuster à l’écran"], "100% реальний розмір": ["100%（実寸）", "100 % tamaño real", "100% 实际大小", "100 % Originalgröße", "100 % taille réelle"], "Діапазон": ["範囲", "Rango", "范围", "Bereich", "Plage"], "Від": ["開始", "Desde", "从", "Von", "De"], "До": ["終了", "Hasta", "到", "Bis", "À"], "Крок": ["間隔", "Paso", "步长", "Schritt", "Pas"], "Префікс": ["接頭辞", "Prefijo", "前缀", "Präfix", "Préfixe"], "Суфікс": ["接尾辞", "Sufijo", "后缀", "Suffix", "Suffixe"], "Власний список": ["カスタムリスト", "Lista propia", "自定义列表", "Eigene Liste", "Liste personnalisée"], "Копій кожної етикетки": ["ラベルごとの枚数", "Copias de cada etiqueta", "每个标签的份数", "Kopien je Etikett", "Copies par étiquette"], "Пресет": ["プリセット", "Ajuste", "预设", "Vorlage", "Préréglage"], "Зберегти свій…": ["名前を付けて保存…", "Guardar como…", "另存为…", "Speichern unter …", "Enregistrer sous…"], "Видалити свій": ["カスタムを削除", "Eliminar propio", "删除自定义", "Eigene löschen", "Supprimer le mien"], "Експорт JSON": ["JSONを書き出し", "Exportar JSON", "导出 JSON", "JSON exportieren", "Exporter en JSON"], "Імпорт JSON": ["JSONを読み込み", "Importar JSON", "导入 JSON", "JSON importieren", "Importer un JSON"], "Мова": ["言語", "Idioma", "语言", "Sprache", "Langue"], "Тема": ["テーマ", "Tema", "主题", "Design", "Thème"], "Тип коду": ["コード種別", "Tipo de código", "码类型", "Codetyp", "Type de code"], "Пропущено": ["スキップ", "Omitido", "已跳过", "Übersprungen", "Ignoré"], "Сторінка %1 із %2": ["%2 ページ中 %1", "Página %1 de %2", "第 %1 页，共 %2 页", "Seite %1 von %2", "Page %1 sur %2"], "%1 етикеток · %2 арк.": ["ラベル %1 枚 · %2 シート", "%1 etiquetas · %2 hojas", "%1 个标签 · %2 张", "%1 Etiketten · %2 Bogen", "%1 étiquettes · %2 feuilles"], "Жирний шрифт": ["太字", "Negrita", "粗体", "Fett", "Gras"], "Гарнітура": ["書体", "Tipografía", "字体", "Schriftart", "Police"], "Колір тексту": ["文字色", "Color del texto", "文字颜色", "Textfarbe", "Couleur du texte"], "Колір QR": ["QRの色", "Color del QR", "QR 颜色", "QR-Farbe", "Couleur du QR"], "Колір рамки": ["枠線の色", "Color del borde", "边框颜色", "Rahmenfarbe", "Couleur du cadre"], "Як у системі": ["システム設定", "Según el sistema", "跟随系统", "Wie System", "Selon le système"], "Світла": ["ライト", "Claro", "浅色", "Hell", "Clair"], "Перегляд": ["プレビュー", "Vista previa", "预览", "Vorschau", "Aperçu"], "Налаштування": ["設定", "Ajustes", "设置", "Einstellungen", "Réglages"], "Ліцензія: MIT.": ["ライセンス: MIT", "Licencia: MIT.", "许可证：MIT。", "Lizenz: MIT.", "Licence : MIT."], "Вихідний код:": ["ソースコード:", "Código fuente:", "源代码：", "Quellcode:", "Code source :"], "Пропустити перші N комірок": ["最初のN個のセルをスキップ", "Omitir las primeras N celdas", "跳过前 N 个格子", "Erste N Zellen überspringen", "Ignorer les N premières cellules"], "Зміщення по горизонталі (мм)": ["水平オフセット (mm)", "Desplazamiento horizontal (mm)", "水平偏移 (mm)", "Horizontaler Versatz (mm)", "Décalage horizontal (mm)"], "Зміщення по вертикалі (мм)": ["垂直オフセット (mm)", "Desplazamiento vertical (mm)", "垂直偏移 (mm)", "Vertikaler Versatz (mm)", "Décalage vertical (mm)"], "Рамки етикеток": ["ラベルの枠線", "Bordes de etiquetas", "标签边框", "Etikettenrahmen", "Cadres des étiquettes"], "Показувати лінії калібрування": ["調整線を表示", "Mostrar líneas de calibración", "显示校准线", "Kalibrierlinien anzeigen", "Afficher les lignes de calibrage"], "Друкувати лінії калібрування": ["調整線を印刷", "Imprimir líneas de calibración", "打印校准线", "Kalibrierlinien drucken", "Imprimer les lignes de calibrage"], "У налаштуваннях принтера оберіть «Масштаб: 100% / Реальний розмір» — без «Вмістити на сторінку».": ["プリンター設定で「拡大率 100%／実際のサイズ」を選択してください（「ページに合わせる」は不可）。", "En los ajustes de la impresora elija «Escala: 100 % / Tamaño real», no «Ajustar a la página».", "在打印机设置中选择“缩放 100% / 实际大小”，不要选“适应页面”。", "Wählen Sie in den Druckereinstellungen „Skalierung: 100 % / Originalgröße“, nicht „An Seite anpassen“.", "Dans les réglages de l’imprimante, choisissez « Échelle : 100 % / Taille réelle », pas « Ajuster à la page »."], "Генеруйте стікери для інвентаризації, використовуючи самоклейний папір для ТТН (А4, 105х99 мм).": ["A4ステッカーシート生成ツール（1枚に6枚のステッカー、105×99 mmブロック）。", "Generador de hojas de pegatinas A4 (6 pegatinas por hoja, bloques de 105×99 mm).", "A4 贴纸页生成器（每页 6 张贴纸，105×99 mm 分块）。", "A4-Etikettenbogen-Generator (6 Etiketten pro Bogen — Blöcke von 105×99 mm).", "Générateur de planches d’autocollants A4 (6 autocollants par planche — blocs de 105×99 mm)."], "Файли створюються локально у вашому браузері — дані та PDF нікуди не надсилаються. Локально зберігаються лише налаштування та ваші пресети (localStorage).": ["ファイルはブラウザー内でローカルに生成され、データやPDFが送信されることはありません。ローカルに保存されるのは設定とプリセットのみです（localStorage）。", "Los archivos se generan localmente en su navegador: los datos y los PDF no se envían a ningún sitio. Solo se guardan localmente los ajustes y sus preajustes (localStorage).", "文件在您的浏览器中本地生成，数据和 PDF 不会上传。仅设置和您的预设保存在本地（localStorage）。", "Dateien werden lokal in Ihrem Browser erzeugt – Daten und PDFs werden nirgendwohin gesendet. Nur Einstellungen und Ihre Vorlagen werden lokal gespeichert (localStorage).", "Les fichiers sont générés localement dans votre navigateur : vos données et PDF ne sont jamais envoyés. Seuls les réglages et vos préréglages sont conservés localement (localStorage)."], "QR2A4 — генератор QR-стікерів для друку на А4 (PDF онлайн)": ["QR2A4 — A4印刷用QRステッカー作成（オンラインPDF）", "QR2A4 — generador de pegatinas QR para imprimir en A4 (PDF online)", "QR2A4 — A4 二维码贴纸生成器（在线 PDF）", "QR2A4 — QR-Etiketten-Generator für A4 (PDF online)", "QR2A4 — générateur d’étiquettes QR pour A4 (PDF en ligne)"], "Генеруйте стікери для інвентаризації, використовуючи самоклейний папір для ТТН (А4, 105х99 мм). QR-коди у векторному PDF, повністю в браузері, безкоштовно.": ["A4ステッカーシート生成ツール（1枚に6枚、105×99 mmブロック）。ベクターPDFのQRコード、ブラウザー内で完結、無料。ライセンス: MIT。", "Generador de hojas de pegatinas A4 (6 por hoja, bloques de 105×99 mm). QR en PDF vectorial, todo en el navegador, gratis. Licencia: MIT.", "A4 贴纸页生成器（每页 6 张，105×99 mm 分块）。矢量 PDF 二维码，完全在浏览器中运行，免费。许可证：MIT。", "A4-Etikettenbogen-Generator (6 pro Bogen, Blöcke von 105×99 mm). QR-Codes als Vektor-PDF, komplett im Browser, kostenlos. Lizenz: MIT.", "Générateur de planches d’autocollants A4 (6 par planche, blocs de 105×99 mm). QR en PDF vectoriel, entièrement dans le navigateur, gratuit. Licence : MIT."]},LI=['ja','es','zh','de','fr'],SUP=['uk','en',...LI];
+// Other languages cover the main UI; untranslated labels fall back to English
+const detect=()=>{const l=(navigator.language||'en').slice(0,2).toLowerCase();return SUP.includes(l)?l:'en'};
+const curLang=()=>S.lang==='auto'||!S.lang?detect():S.lang;
+let lang=curLang();
+const t=(k,...a)=>{let r=k;if(lang!=='uk'){const x=X[k],i=LI.indexOf(lang);r=(i>=0&&x&&x[i])||EN[k]||k}a.forEach((v,i)=>r=r.replace('%'+(i+1),v));return r};
+const ts=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return''+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())}; // YYYYMMDDHHmmss
+const PAL=[['Black (#4D4D4D)','#4d4d4d'],['Blue','#1b358f'],['Green','#3c8434'],['Orange','#ff6400'],['Red','#c81f1f'],['White','#ffffff'],['Yellow','#ffcd00'],['Magenta','#ff00ff']];
+const ABOUT='<div class="w about"><p>Генеруйте стікери для інвентаризації, використовуючи самоклейний папір для ТТН (А4, 105х99 мм).</p><p>Файли створюються локально у вашому браузері — дані та PDF нікуди не надсилаються. Локально зберігаються лише налаштування та ваші пресети (localStorage).</p><p>Ліцензія: MIT.</p><p>Вихідний код: <a href="https://github.com/slovjinika/QR2A4/" target="_blank" rel="noopener">github.com/slovjinika/QR2A4</a></p></div>';
+function tr(){document.querySelectorAll('#tabs,#panes,footer,#bar').forEach(r=>{const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const o=n.__u??(n.__u=n.nodeValue),k=o.trim();if(k)n.nodeValue=o.replace(k,t(k))}})}
+function applyLang(){lang=curLang();document.documentElement.lang=lang;document.title=t('QR2A4 — генератор QR-стікерів для друку на А4 (PDF онлайн)');
+ const d=t('Генеруйте стікери для інвентаризації, використовуючи самоклейний папір для ТТН (А4, 105х99 мм). QR-коди у векторному PDF, повністю в браузері, безкоштовно.');
+ document.querySelector('meta[name=description]').content=d;document.querySelector('meta[property="og:description"]').content=d;
+ const v=$('#pre').value;presets();$('#pre').value=v;tr();const ao=document.querySelector('[data-k=lang] option[value=auto]');if(ao)ao.textContent=t('Як у системі')+' — '+LBL[detect()];update()}
+function applyTheme(){let v=S.theme;if(v==='auto'){const m=q=>matchMedia(q).matches,dk=m('(prefers-color-scheme: dark)');v=m('(prefers-contrast: more)')?(dk?'hcd':'hcl'):dk?'dracula':'light'}document.documentElement.dataset.th=v}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+const perPage=s=>s.blocksX*s.blocksY*s.cols*s.rows;
+const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const cv=document.createElement('canvas').getContext('2d');
+const mPrev=(t,pt)=>{cv.font=`${S.bold?700:400} 100px QF-${S.font}-${+S.bold}, Arial, sans-serif`;return cv.measureText(t).width/100*pt*PT};
+
+/* ---------- Прев'ю (SVG, лише активна сторінка) ---------- */
+function svgPage(pg){
+ let r='<g class="rl">';
+ for(let v=0;v<=S.pageW;v+=5){const B=v%10===0;r+=`<path d="M${v} -1v${B?-2:-1}"/>`+(B?`<text x="${v}" y="-3.5">${v}</text>`:'')}
+ for(let v=0;v<=S.pageH;v+=5){const B=v%10===0;r+=`<path d="M-1 ${v}h${B?-2:-1}"/>`+(B?`<text x="-3.5" y="${v+.8}" style="text-anchor:end">${v}</text>`:'')}
+ r+=`</g><rect width="${S.pageW}" height="${S.pageH}" fill="#fff"/>`;
+ const dash=S.borderStyle==='dashed'?` stroke-dasharray="${S.bw*3} ${S.bw*2}"`:'';
+ const lF=[],lB=[],lQ=[],lK=[],lO=[];
+ for(const c of pg.cells){
+  if(c.skip){lF.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="url(#h)" stroke="#9aa3b2" stroke-width=".2"/><text x="${c.x+c.w/2}" y="${c.y+c.h/2}" font-size="${Math.min(c.w,c.h)/6}" text-anchor="middle" fill="#667085">${t('Пропущено')}</text>`);continue}
+  lF.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="${S.labelBg}"/>`);
+  if(S.borderStyle!=='off')lK.push(`<rect x="${c.x+S.bw/2}" y="${c.y+S.bw/2}" width="${c.w-S.bw}" height="${c.h-S.bw}" fill="none" stroke="${S.borderColor}" stroke-width="${S.bw}"${dash}/>`);
+  lB.push(`<rect x="${c.q.x}" y="${c.q.y}" width="${c.q.s}" height="${c.q.s}" fill="${S.qrBg}"/>`);
+  lQ.push(`<path fill="${S.qrColor}" d="${qrRects(c).map(([x,y,w,h])=>`M${x.toFixed(3)} ${y.toFixed(3)}h${w.toFixed(3)}v${h.toFixed(3)}h-${w.toFixed(3)}z`).join('')}"/><text transform="translate(${c.t.x} ${c.t.y})${c.t.rot?' rotate(-90)':''}" font-size="${c.t.size*PT}" text-anchor="middle" fill="${S.textColor}" font-family="QF-${S.font}-${+S.bold},Arial,sans-serif" font-weight="${S.bold?700:400}">${esc(c.t.str)}</text>`);
+  if(c.out||!qrRuns(c.qr))lO.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="rgba(220,38,38,.3)" stroke="#dc2626" stroke-width=".4"/>`);
+ }
+ r+=lF.join('')+lB.join('')+lQ.join('')+lK.join('')+lO.join('');
+ if(S.showGuides)r+=guides(S).map(([a,b,c,d])=>`<path d="M${a} ${b}L${c} ${d}" stroke="${S.gColor}" stroke-width="${S.gW}" opacity="${S.gOp}"/>`).join('');
+ if(S.showSafe)r+=`<rect x="${S.safe}" y="${S.safe}" width="${S.pageW-2*S.safe}" height="${S.pageH-2*S.safe}" fill="none" stroke="#2563eb" stroke-width=".3" stroke-dasharray="2 1.5" opacity=".7"/>`;
+ return`<svg viewBox="-9 -9 ${S.pageW+18} ${S.pageH+18}" style="${S.zoom==='real'?`width:${S.pageW+18}mm;`+'flex:none;align-self:flex-start':'height:100%;max-width:100%'}"><defs><pattern id="h" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v2" stroke="#aab" stroke-width=".6"/></pattern></defs>${r}</svg>`;
+}
+function update(){
+ items=buildItems(S);L=calculateLayout(S,items,mPrev);cur=Math.min(cur,L.pages.length-1);draw();
+ $('#cnt').textContent=t('%1 етикеток · %2 арк.',items.length,items.length||S.offset?L.pages.length:0);
+}
+function draw(){
+ $('#stage').innerHTML=svgPage(L.pages[cur]);$('#pg').textContent=t('Сторінка %1 із %2',cur+1,L.pages.length);
+ const n=L.pages.length,v=(i,on)=>$(i).style.visibility=on?'':'hidden',d=(i,on)=>$(i).style.display=on?'':'none';
+ ['#b2','#pg','#b3'].forEach(i=>d(i,n>1));d('#b1',n>3);d('#b4',n>3); // без зайвих кнопок: 1 сторінка — пейджера немає
+ v('#b1',cur>1);v('#b2',cur>0);v('#b3',cur<n-1);v('#b4',cur<n-2);
+}
+const go=n=>{cur=Math.max(0,Math.min(L.pages.length-1,n));draw()};
+$('#b1').onclick=()=>go(0);$('#b2').onclick=()=>go(cur-1);$('#b3').onclick=()=>go(cur+1);$('#b4').onclick=()=>go(1e9);
+const save=()=>localStorage.setItem('qr2a4.s',JSON.stringify(S));
+const later=()=>{save();mark();clearTimeout(timer);timer=setTimeout(update,170)};
+
+/* ---------- Панель налаштувань ---------- */
+const opt=v=>`<option value="${v}">${LBL[v]||v}</option>`;
+for(const t in FIELDS){
+ const p=document.createElement('div');p.className='pane'+(t==='d'?' on':'');p.id='pane-'+t;
+ p.innerHTML=FIELDS[t].map(([k,l,ty,x])=>{
+  if(ty==='p')return'<label class="w">Пресет<select id="pre"></select></label><div class="row"><button class="sm" id="sv">Зберегти свій…</button><button class="sm" id="del">Видалити свій</button></div><div class="row"><button class="sm" id="ex">Експорт JSON</button><button class="sm" id="im">Імпорт JSON</button><input type="file" id="jf" accept=".json,application/json" hidden></div>';
+  if(ty==='h')return`<p class="hint" data-for="dm">${l}</p>`;
+  if(ty==='i')return ABOUT;
+  if(ty==='b')return`<button type="button" class="sm w" id="${k}">${l}</button>`;
+  if(ty==='k')return`<div class="w pal"><span>${l}</span><div class="sws">${PAL.map(([n,c])=>`<button type="button" class="sw" data-c="${c}" title="${n}" aria-label="${n}" style="background:${c}"></button>`).join('')}<input data-k="${k}" type="color"></div></div>`;
+  if(ty==='c')return`<label class="c w"><input type="checkbox" data-k="${k}"> ${l}</label>`;
+  if(ty==='f')return`<label class="w">${l}<input type="file" id="file" accept=".txt,.csv,text/plain"></label>`;
+  const inp=ty==='a'?`<textarea data-k="${k}"></textarea>`:ty==='s'?`<select data-k="${k}">${x.map(opt).join('')}</select>`:`<input data-k="${k}" type="${ty==='n'?'number':ty==='k'?'color':'text'}"${ty==='n'?' step="any"':''}>`;
+  return`<label${x==='w'||ty==='a'?' class="w"':''}>${l}${inp}</label>`}).join('');
+ $('#panes').append(p);
+}
+const vis=()=>{document.querySelectorAll('[data-k=ecc],[data-k=mqrEcc]').forEach(e=>e.closest('label').hidden=e.dataset.k==='ecc'?S.codeType!=='qr':S.codeType!=='mqr');document.querySelectorAll('[data-for]').forEach(e=>e.hidden=S.codeType!==e.dataset.for)};
+const mark=()=>document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b.dataset.c===S[b.parentNode.querySelector('input').dataset.k]));
+function fill(){S.landscape=S.pageW>S.pageH;document.querySelectorAll('[data-k]').forEach(e=>{const v=S[e.dataset.k];if(e.type==='checkbox')e.checked=!!v;else e.value=v==null?'':v});$('#zoom').value=S.zoom;mark();vis()}
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;
+ S[k]=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?(k==='mY'?null:0):+t.value):t.value;if(k==='paper'&&PAPER[S.paper]){const[a,b]=PAPER[S.paper];S.pageW=S.landscape?b:a;S.pageH=S.landscape?a:b;fill()}
+ if(k==='landscape'){const a=Math.min(S.pageW,S.pageH),b=Math.max(S.pageW,S.pageH);S.pageW=S.landscape?b:a;S.pageH=S.landscape?a:b;fill()}
+ if(k==='pageW'||k==='pageH'){S.paper=Object.keys(PAPER).find(n=>PAPER[n].slice().sort().join()===[S.pageW,S.pageH].sort().join())||'custom';S.landscape=S.pageW>S.pageH;document.querySelector('[data-k=paper]').value=S.paper;document.querySelector('[data-k=landscape]').checked=S.landscape}
+ if(k==='codeType')vis();
+ if(k==='lang')applyLang();if(k==='theme')applyTheme();if(k==='font'||k==='bold')loadFont().catch(()=>{});later()});
+const keep=['useRange','prefix','suffix','pad','step','useList','list','copies','qrFmt','txtFmt','ecc','mqrEcc','offset','offX','offY','borderStyle','bw','textColor','qrColor','qrBg','labelBg','borderColor','font','bold','showGuides','printGuides','gColor','gW','gOp','lang','theme','safe','showSafe','zoom'];
+const layoutKeys=Object.keys(BASE).filter(k=>!keep.includes(k));
+function presets(){const c=Object.keys(custom());
+ const o=n=>`<option value="b:${esc(n)}">${esc(n)}</option>`;
+ $('#pre').innerHTML='<optgroup label="'+t('Скрипти QR2A4')+'">'+Object.keys(PRESETS).filter(n=>!STD.includes(n)).map(o).join('')+'</optgroup><optgroup label="'+t('Популярні аркуші')+'">'+STD.map(o).join('')+'</optgroup>'+(c.length?'<optgroup label="'+t('Мої пресети')+'">'+c.map(n=>`<option value="c:${esc(n)}">${esc(n)}</option>`).join('')+'</optgroup>':'')+'<option value="">— змінено вручну —</option>'}
+$('#panes').addEventListener('change',e=>{if(e.target.id!=='pre'||!e.target.value)return;
+ const [t,n]=[e.target.value[0],e.target.value.slice(2)],p=t==='b'?PRESETS[n]:custom()[n],k={};
+ keep.forEach(x=>k[x]=S[x]);if(t==='b'){k.bw=BASE.bw}
+ S=Object.assign({},BASE,k,p||{});fill();later()});
+$('#panes').addEventListener('click',e=>{
+ if(e.target.dataset.c){const i=e.target.parentNode.querySelector('input');S[i.dataset.k]=e.target.dataset.c;i.value=e.target.dataset.c;later()}
+ if(e.target.id==='sv'){const n=prompt(t('Назва пресету'));if(!n)return;const c=custom(),o={};layoutKeys.forEach(x=>o[x]=S[x]);c[n]=o;localStorage.setItem('qr2a4.p',JSON.stringify(c));presets();$('#pre').value='c:'+n}
+ if(e.target.id==='ex'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'QR2A4',v:1,settings:S,presets:custom()},null,1)],{type:'application/json'}));a.download=`qr2a4-settings_${ts()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),999)}
+ if(e.target.id==='im')$('#jf').click();
+ if(e.target.id==='del'){const v=$('#pre').value;if(v[0]!=='c')return;const c=custom();delete c[v.slice(2)];localStorage.setItem('qr2a4.p',JSON.stringify(c));presets()}});
+$('#panes').addEventListener('change',async e=>{if(e.target.id!=='file')return;const f=e.target.files[0];if(!f)return;
+ const t=(await f.text()).split(/\r?\n/).map(l=>l.split(/[;,\t]/)[0].trim().replace(/^"|"$/g,'')).filter(Boolean);
+ S.list=(S.list?S.list.replace(/\n*$/,'\n'):'')+t.join('\n');S.useList=true;fill();later();e.target.value=''});
+$('#panes').addEventListener('change',async e=>{if(e.target.id!=='jf')return;const f=e.target.files[0];if(!f)return;
+ try{const j=JSON.parse(await f.text());if(j.app!=='QR2A4')throw 0;S=Object.assign({},BASE,j.settings||{});localStorage.setItem('qr2a4.p',JSON.stringify(Object.assign(custom(),j.presets||{})));save();presets();$('#pre').value='';fill();applyTheme();applyLang();loadFont().catch(()=>{})}catch(x){alert(t('Невірний файл налаштувань.'))}e.target.value=''});
+$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b===e.target));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t))};
+$('#zoom').onchange=e=>{S.zoom=e.target.value;save();draw()};
+
+/* ---------- PDF (вектор: прямокутники QR + текст Roboto) ---------- */
+const fonts={};
+function loadFont(){
+ const key=S.font+(S.bold?'b':'r'),fam=`QF-${S.font}-${+S.bold}`;
+ return fonts[key]||(fonts[key]=(async()=>{
+  const r=await fetch(FONTS[S.font][S.bold?2:1]);if(!r.ok)throw new Error(t('Не вдалося завантажити шрифт. Перевірте інтернет-з’єднання.'));
+  const buf=await r.arrayBuffer();
+  try{const f=new FontFace(fam,buf.slice(0),{weight:S.bold?'700':'400'});await f.load();document.fonts.add(f);update()}catch(e){}
+  return buf})().catch(e=>{delete fonts[key];throw e}));
+}
+const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+async function makePDF(test){
+ const btn=$('#pdf'),set=p=>btn.style.setProperty('--p',p+'%');
+ try{
+  if(!test&&!items.length)throw new Error(t('Немає даних для друку: увімкніть діапазон або список.'));
+  btn.disabled=true;set(2);const fb=await loadFont();
+  const doc=new jspdf.jsPDF({unit:'mm',format:[Math.min(S.pageW,S.pageH),Math.max(S.pageW,S.pageH)],orientation:S.pageW>S.pageH?'landscape':'portrait',compress:true});
+  doc.setProperties({title:'QR2A4 label sheet',subject:'Generated by QR2A4 - https://github.com/slovjinika/QR2A4/',author:'Slovjinika',keywords:'QR2A4, QR labels, stickers, Slovjinika, https://github.com/slovjinika/QR2A4/',creator:'QR2A4 by Slovjinika (https://github.com/slovjinika/QR2A4/)'});
+  doc.addFileToVFS('f.ttf',b64(fb));doc.addFont('f.ttf','F','normal','Identity-H');doc.setFont('F','normal');
+  const s=test?Object.assign({},S,{offset:0,borderStyle:'solid'}):S;
+  const its=test?Array.from({length:perPage(s)},(_,i)=>({qr:String(i+1),txt:String(i+1)})):items;
+  const lay=calculateLayout(s,its,(t,pt)=>{doc.setFontSize(pt);return doc.getTextWidth(t)});
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+  const total=Math.max(1,lay.pages.reduce((a,p)=>a+p.cells.length,0));let done=0;
+  for(let pi=0;pi<lay.pages.length;pi++){
+   if(pi)doc.addPage([Math.min(S.pageW,S.pageH),Math.max(S.pageW,S.pageH)],S.pageW>S.pageH?'landscape':'portrait');
+   doc.setFillColor(...rgb(s.qrColor));doc.setDrawColor(...rgb(s.borderColor));doc.setTextColor(...rgb(s.textColor));
+   const cells=lay.pages[pi].cells.filter(c=>!c.skip),vp=typeof doc.moveTo==='function'&&typeof doc.lineTo==='function'&&typeof doc.close==='function'&&typeof doc.fill==='function';
+   // layers bottom→top: sticker fill → QR background → code + text → borders (neighbours never cover a border)
+   doc.setFillColor(...rgb(s.labelBg));cells.forEach(c=>doc.rect(c.x,c.y,c.w,c.h,'F'));
+   doc.setFillColor(...rgb(s.qrBg));cells.forEach(c=>doc.rect(c.q.x,c.q.y,c.q.s,c.q.s,'F'));
+   doc.setFillColor(...rgb(s.qrColor));
+   for(const c of cells){
+    if(!qrRuns(c.qr))throw new Error(t('Не вдалося закодувати «%1» обраним типом коду (задовгий рядок).',c.qr));
+    if(vp){for(const [x,y,w,h] of qrRects(c)){doc.moveTo(x,y);doc.lineTo(x+w,y);doc.lineTo(x+w,y+h);doc.lineTo(x,y+h);doc.close()}doc.fill()}
+    else for(const [x,y,w,h] of qrRects(c))doc.rect(x,y,w,h,'F');
+    doc.setFontSize(c.t.size);const tw=doc.getTextWidth(c.t.str);if(c.t.rot)doc.text(c.t.str,c.t.x,c.t.y+tw/2,{angle:90});else doc.text(c.t.str,c.t.x-tw/2,c.t.y);
+    if(++done%25===0){set(5+95*done/total);await new Promise(r=>setTimeout(r))}
+   }
+   if(s.borderStyle!=='off'){doc.setLineWidth(s.bw);doc.setLineDashPattern(s.borderStyle==='dashed'?[s.bw*3,s.bw*2]:[],0);cells.forEach(c=>doc.rect(c.x+s.bw/2,c.y+s.bw/2,c.w-s.bw,c.h-s.bw,'S'))}
+   if(test||s.printGuides){doc.setLineDashPattern([],0);doc.setLineWidth(s.gW);doc.setDrawColor(...rgb(s.gColor));doc.setGState(new doc.GState({opacity:s.gOp,'stroke-opacity':s.gOp}));guides(s).forEach(l=>doc.line(...l));doc.setGState(new doc.GState({opacity:1,'stroke-opacity':1}))}
+  }
+  doc.save(`${test?'test-grid':'qr-labels'}-${S.paper.toLowerCase()}_${ts()}.pdf`);
+ }catch(e){alert(e.message)}finally{btn.disabled=false;set(0)}
+}
+$('#vw').onclick=()=>{document.body.classList.toggle('pv');draw()};$('#pdf').onclick=()=>makePDF(false);$('#test').onclick=()=>makePDF(true);
+applyTheme();presets();fill();$('#pre').value=localStorage.getItem('qr2a4.s')?'':'b:'+Object.keys(PRESETS)[0];
+update();applyLang();loadFont().catch(()=>{});
+// caching: sw.js (next to index.html) caches the page, jsPDF and fonts for fast / offline starts; works only over https
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>

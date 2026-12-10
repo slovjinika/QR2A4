@@ -1,6 +1,6 @@
-![image](105x99-gen-qrcode-24.jpg)
-![image](105x99-gen-qrcode-54.jpg)
-![image](105x99-gen-qrcode-216.jpg)
+![image](img/105x99-gen-qrcode-24.jpg)
+![image](img/105x99-gen-qrcode-54.jpg)
+![image](img/105x99-gen-qrcode-216.jpg)
 Генеруйте стікери для інвентаризації, використовуючи самоклейний папір для ТТН (А4, 105х99 мм)
 
 ## A4 sticker sheet generator (6 stickers per sheet — 105×99 mm blocks)
@@ -29,7 +29,7 @@ python3 105x99-gen-qrcode-24.py
 ```
 Output: print/labels_a4.pdf
 
-![image](demo.png)
+![image](IMG/demo-pdf.png)
 
 Notes
 - Adjust QR_SCALE_FACTOR or TEXT_ZONE_RATIO to change QR/text balance.

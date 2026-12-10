@@ -115,7 +115,7 @@ const FIELDS={
   ['gapX','Проміжок X (мм)','n'],['gapY','Проміжок Y (мм)','n'],['order','Порядок нумерації','s',['rows','rowsR','snake','cols','colsB','rot']],['mMode','Вирівнювання блоку','s',['edge','center']],
   ['mX','Відступ збоку (мм)','n'],['mY','Відступ зверху (порожньо = по центру)','n'],['r1','Зсув вгору, ряд блоків 1','n'],['r2','Зсув вгору, ряд 2','n'],['r3','Зсув вгору, ряд 3','n'],
   ['txtRatio','Частка зони тексту (0–1)','n'],['pt','Шрифт (pt)','n'],['font','Гарнітура','s',Object.keys(FONTS)],['bold','Жирний шрифт','c'],['minPt','Мін. шрифт (pt)','n'],['txtShift','Зсув тексту (мм)','n'],['qrPad','Відступ QR (мм)','n'],['qrScale','Масштаб QR','n']],
- p:[['test','Надрукувати тестовий аркуш','b'],['paper','Формат паперу','s',[...Object.keys(PAPER),'custom']],['landscape','Альбомна орієнтація','c'],['pageW','Ширина аркуша (мм)','n'],['pageH','Висота аркуша (мм)','n'],['offset','Пропустити перші N комірок','n'],['offX','Зміщення по горизонталі (мм)','n'],['offY','Зміщення по вертикалі (мм)','n'],['borderStyle','Рамки етикеток','s',['solid','dashed','off']],
+ p:[['paper','Формат паперу','s',[...Object.keys(PAPER),'custom']],['landscape','Альбомна орієнтація','c'],['pageW','Ширина аркуша (мм)','n'],['pageH','Висота аркуша (мм)','n'],['offset','Пропустити перші N комірок','n'],['offX','Зміщення по горизонталі (мм)','n'],['offY','Зміщення по вертикалі (мм)','n'],['borderStyle','Рамки етикеток','s',['solid','dashed','off']],
   ['bw','Товщина рамки (мм)','n'],['textColor','Колір тексту','k'],['qrColor','Колір QR','k'],['qrBg','Колір фону QR','k'],['labelBg','Колір стікера','k'],['borderColor','Колір рамки','k'],['safe','Безпечна зона принтера (мм)','n'],['showSafe','Показувати безпечну зону','c'],['showGuides','Показувати лінії калібрування','c'],['printGuides','Друкувати лінії калібрування','c'],['gColor','Колір ліній калібрування','k'],['gW','Товщина ліній (мм)','n'],['gOp','Непрозорість ліній (0–1)','n'],['rst','Скинути налаштування за замовчуванням','b']],
  a:[['lang','Мова','s',['auto','uk','en','ja','es','zh','de','fr']],['theme','Тема','s',['auto','light','dracula','hcl','hcd']],['about','','i']]};
 const LBL=Object.assign(Object.fromEntries(Object.entries(FONTS).map(([k,v])=>[k,v[0]])),{rows:'по рядках',rot:'повернутий блок',edge:'до краю A4',center:'по центру',solid:'суцільна',dashed:'пунктирна',off:'вимкнено',custom:'Власний розмір',qr:'QR-код',mqr:'Micro QR',dm:'Data Matrix',rowsR:'по рядках, справа наліво',snake:'змійкою',cols:'по колонках, зверху вниз',colsB:'по колонках, знизу вгору',uk:'Українська',en:'English',ja:'日本語',es:'Español',zh:'中文',de:'Deutsch',fr:'Français',auto:'Як у системі',light:'Світла',dracula:'Dracula',hcl:'Висока контрастність (світла)',hcd:'Висока контрастність (темна)'});
@@ -1738,7 +1738,7 @@ async function makePDF(test){
   doc.save(`${test?'test-grid':'qr-labels'}-${S.paper.toLowerCase()}_${ts()}.pdf`);
  }catch(e){alert(e.message)}finally{btn.disabled=false;set(0)}
 }
-$('#vw').onclick=()=>{document.body.classList.toggle('pv');draw()};$('#pdf').onclick=()=>makePDF(false);$('#test').onclick=()=>makePDF(true);
+$('#vw').onclick=()=>{document.body.classList.toggle('pv');draw()};$('#pdf').onclick=()=>makePDF(false);
 applyTheme();presets();fill();$('#pre').value=localStorage.getItem('qr2a4.s')?'':'b:'+Object.keys(PRESETS)[0];
 update();applyLang();loadFont().catch(()=>{});
 // caching: sw.js (next to index.html) caches the page, jsPDF and fonts for fast / offline starts; works only over https

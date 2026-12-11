@@ -24,7 +24,7 @@
 body{margin:0;font:14px/1.4 'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);height:100vh;display:grid;grid-template-columns:390px 1fr}
 aside{background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 header{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:baseline}
-h1{margin:0;font-size:20px}#cnt{color:var(--mut);font-size:13px}
+h1{margin:0;font-size:20px;display:flex;align-items:center;gap:8px}h1 img{flex:none}#cnt{color:var(--mut);font-size:13px}
 nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
 nav button{flex:1;padding:9px 4px;border:0;background:none;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
 nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
@@ -63,7 +63,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 <noscript>QR2A4 — генератор QR-стікерів А4. Потрібен JavaScript.</noscript>
 <aside>
 <dialog id="dlg"><p id="dlgT"></p><div><button type="button" class="sm" id="dlgN"></button><button type="button" class="sm rst" id="dlgY"></button></div></dialog>
-<header><h1>QR2A4</h1><span id="cnt"></span><button class="sm" id="vw"><span class="a">Перегляд</span><span class="b">Налаштування</span></button></header>
+<header><h1><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0Ij48ZyBmaWxsPSJub25lIiBzdHJva2U9IiM2MkQwMDAiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InNxdWFyZSI+PHBhdGggZD0iTTkgMjIgVjkgSDIyIi8+PHBhdGggZD0iTTQyIDkgSDU1IFYyMiIvPjxwYXRoIGQ9Ik05IDQyIFY1NSBIMjIiLz48cGF0aCBkPSJNNDIgNTUgSDU1IFY0MiIvPjwvZz48cmVjdCB4PSIyMyIgeT0iMjMiIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgZmlsbD0iIzBCMTExNiIvPjwvc3ZnPg==" alt="" width="24" height="24">QR2A4</h1><span id="cnt"></span><button class="sm" id="vw"><span class="a">Перегляд</span><span class="b">Налаштування</span></button></header>
 <nav id="tabs"><button data-t="d" class="on">Дані</button><button data-t="g">Сітка та пресети</button><button data-t="p">Друк і калібрування</button><button data-t="a">Про сайт</button></nav>
 <div id="panes"></div>
 <footer>
@@ -72,7 +72,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 </footer></aside>
 <main>
 <div id="bar"><button class="sm" id="b1">⏮</button><button class="sm" id="b2">←</button><span id="pg"></span><button class="sm" id="b3">→</button><button class="sm" id="b4">⏭</button>
-<select id="zoom"><option value="fit">Вписати в екран</option><option value="real">100% реальний розмір</option></select></div>
+<select id="zoom"><option value="fit">Вписати в екран</option><option value="width">Вписати за шириною</option><option value="50">50%</option><option value="real">100% реальний розмір</option><option value="150">150%</option><option value="200">200%</option></select></div>
 <div id="stage"></div></main>
 <script>
 const PT=25.4/72, $=s=>document.querySelector(s);
@@ -111,8 +111,8 @@ const E='https://cdn.jsdelivr.net/npm/@expo-google-fonts/',NS='https://cdn.jsdel
 const FONTS={roboto:['Roboto',E+'roboto/400Regular/Roboto_400Regular.ttf',E+'roboto/700Bold/Roboto_700Bold.ttf'],inter:['Inter',E+'inter/400Regular/Inter_400Regular.ttf',E+'inter/700Bold/Inter_700Bold.ttf'],noto:['Noto Sans',E+'noto-sans/400Regular/NotoSans_400Regular.ttf',E+'noto-sans/700Bold/NotoSans_700Bold.ttf'],notoC:['Noto Sans Condensed',NS+'Condensed.ttf',NS+'CondensedBold.ttf'],notoX:['Noto Sans ExtraCondensed',NS+'ExtraCondensed.ttf',NS+'ExtraCondensedBold.ttf'],plexMono:['IBM Plex Mono',E+'ibm-plex-mono/400Regular/IBMPlexMono_400Regular.ttf',E+'ibm-plex-mono/700Bold/IBMPlexMono_700Bold.ttf'],mono:['Roboto Mono',E+'roboto-mono/400Regular/RobotoMono_400Regular.ttf',E+'roboto-mono/700Bold/RobotoMono_700Bold.ttf']};
 const FIELDS={
  d:[['useRange','Діапазон','c'],['from','Від','n'],['to','До','n'],['step','Крок','n'],['pad','Довжина з нулями (0001 → 4)','n'],['prefix','Префікс','t'],['suffix','Суфікс','t'],
-  ['useList','Власний список','c'],['list','Значення, кожне з нового рядка','a'],['file','Додати з .txt / .csv','f'],['copies','Копій кожної етикетки','n'],['codeType','Тип коду','s',['qr','mqr','dm','img']],['imgUp','Завантажити зображення','u'],['ecc','Корекція помилок QR','s',['L','M','Q','H']],['mqrEcc','Корекція помилок Micro QR','s',['L','M','Q']],['quiet','Тиха зона навколо коду (модулів)','n'],['hint','Data Matrix: корекція помилок (Ріда–Соломона, ECC200) вбудована й не налаштовується.','h'],
-  ['qrFmt','Вміст QR ({v} = значення)','t','w'],['txtFmt','Текст під QR ({v})','t','w'],['rstd','Скинути налаштування за замовчуванням','b']],
+  ['useList','Власний список','c'],['list','Значення, кожне з нового рядка','a'],['file','Додати з .txt / .csv','f'],['fileHint','Колонки розділяйте символом ; або комою (або Tab) — і в файлі, і прямо в списку вище. Приклад рядка: A001;Ноутбук Dell — тут {1} = A001, {2} = Ноутбук Dell. Далі в полях «Вміст QR» і «Текст під QR» скажіть, яку колонку куди ставити.','q'],['copies','Копій кожної етикетки','n'],['codeType','Тип коду','s',['qr','mqr','dm','img']],['imgUp','Завантажити зображення','u'],['ecc','Корекція помилок QR','s',['L','M','Q','H']],['mqrEcc','Корекція помилок Micro QR','s',['L','M','Q']],['quiet','Тиха зона навколо коду (модулів)','n'],['hint','Data Matrix: корекція помилок (Ріда–Соломона, ECC200) вбудована й не налаштовується.','h'],
+  ['qrFmt','Вміст QR ({v} = значення)','t','w'],['txtFmt','Текст під QR ({v})','t','w'],['fmtHint','Щоб QR брав першу колонку, а підпис під ним — другу: у «Вміст QR» напишіть {1}, а в «Текст під QR» напишіть {2}. Якщо лишити {v}, візьметься перша колонка.','q'],['colInfo','','m'],['rstd','Скинути налаштування за замовчуванням','b']],
  g:[['smart','Розумний режим (автовиправлення значень)','c'],['smartHint','Ручний режим (за замовчуванням) — значення залишаються такими, як ви їх ввели. Розумний режим підлаштовує сітку під формат і орієнтацію аркуша та підбирає тип коду за розміром етикетки.','q'],['minMod','Мін. розмір модуля коду (мм)','n'],['smartLog','','m'],['preset','','p'],['stW','Етикетка, ширина (мм)','n'],['stH','Етикетка, висота (мм)','n'],['cols','Колонок у блоці','n'],['rows','Рядків у блоці','n'],['rotate','Повернути етикетку на 90°','c'],
   ['blockW','Блок, ширина (мм)','n'],['blockH','Блок, висота (мм)','n'],['blocksX','Блоків по X','n'],['blocksY','Блоків по Y','n'],
   ['gapX','Проміжок X (мм)','n'],['gapY','Проміжок Y (мм)','n'],['order','Порядок нумерації','s',['rows','rowsR','snake','cols','colsB','rot']],['mMode','Вирівнювання блоку','s',['edge','center']],
@@ -195,9 +195,9 @@ function calculateLayout(s,items,measure){
  return{pages,per};
 }
 function buildItems(s){
- const v=[],f=(t,x)=>(t||'{v}').split('{v}').join(x);
- if(s.useRange){const st=Math.max(1,+s.step||1);for(let i=+s.from;i<=+s.to&&v.length<50000;i+=st)v.push((s.prefix||'')+String(i).padStart(s.pad|0,'0')+(s.suffix||''))}
- if(s.useList)s.list.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>v.push(x));
+ const v=[],mu=/\{\d+\}/.test((s.qrFmt||'')+(s.txtFmt||'')),f=(t,r)=>(t||'{v}').replace(/\{v\}|\{(\d+)\}/g,(m,i)=>i?(r[i-1]??''):r[0]);
+ if(s.useRange){const st=Math.max(1,+s.step||1);for(let i=+s.from;i<=+s.to&&v.length<50000;i+=st)v.push([(s.prefix||'')+String(i).padStart(s.pad|0,'0')+(s.suffix||'')])}
+ if(s.useList)s.list.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>v.push(mu?x.split(/[\t;,]/).map(c=>c.trim().replace(/^"|"$/g,'')):x.split('\t').map(c=>c.trim())));
  const n=Math.max(1,s.copies|0),o=[];
  for(const x of v)for(let i=0;i<n;i++)o.push({qr:f(s.qrFmt,x),txt:f(s.txtFmt,x)});
  return o;
@@ -1699,11 +1699,11 @@ function svgPage(pg){
  r+=lF.join('')+lB.join('')+lQ.join('')+lK.join('')+lO.join('');
  if(S.showGuides)r+=guides(S).map(p=>`<path d="M${p.map(q=>q[0].toFixed(3)+' '+q[1].toFixed(3)).join('L')}" fill="none" stroke="${S.gColor}" stroke-width="${S.gW}" opacity="${S.gOp}"${dashAttr(S.gDash)}/>`).join('');
  if(S.showSafe)r+=`<rect x="${S.safeL}" y="${S.safeT}" width="${Math.max(0,S.pageW-S.safeL-S.safeR)}" height="${Math.max(0,S.pageH-S.safeT-S.safeB)}" fill="none" stroke="#2563eb" stroke-width=".3" stroke-dasharray="2 1.5" opacity=".7"/>`;
- return`<svg viewBox="-9 -9 ${S.pageW+18} ${S.pageH+18}" style="${S.zoom==='real'?`width:${S.pageW+18}mm;`+'flex:none;align-self:flex-start':'height:100%;max-width:100%'}"><defs>${IMG&&isImg()?`<image id="uimg" width="1" height="1" preserveAspectRatio="none" href="${IMG.url}"/>`:''}<pattern id="h" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v2" stroke="#aab" stroke-width=".6"/></pattern></defs>${r}</svg>`;
+ return`<svg viewBox="-9 -9 ${S.pageW+18} ${S.pageH+18}" style="${S.zoom==='width'?'width:100%;flex:none;align-self:flex-start':S.zoom==='real'||+S.zoom?`width:${(S.pageW+18)*(+S.zoom?S.zoom/100:1)}mm;flex:none;align-self:flex-start`:'height:100%;max-width:100%'}"><defs>${IMG&&isImg()?`<image id="uimg" width="1" height="1" preserveAspectRatio="none" href="${IMG.url}"/>`:''}<pattern id="h" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v2" stroke="#aab" stroke-width=".6"/></pattern></defs>${r}</svg>`;
 }
 function update(){
  if(S.smart){if(smartCode()){const sel=document.querySelector('[data-k=codeType]');if(sel)sel.value=S.codeType;vis();save()}showSmartLog()}
- items=buildItems(S);L=calculateLayout(S,items,mPrev);cur=Math.min(cur,L.pages.length-1);draw();
+ items=buildItems(S);colInfo();L=calculateLayout(S,items,mPrev);cur=Math.min(cur,L.pages.length-1);draw();
  $('#cnt').textContent=t('%1 етикеток · %2 арк.',items.length,items.length||S.offset?L.pages.length:0);
  smartCodeUI();
 }
@@ -1723,7 +1723,7 @@ const opt=v=>`<option value="${v}">${LBL[v]||v}</option>`;
 for(const t in FIELDS){
  const p=document.createElement('div');p.className='pane'+(t==='d'?' on':'');p.id='pane-'+t;
  p.innerHTML=FIELDS[t].map(([k,l,ty,x])=>{
-  if(ty==='p')return'<label class="w">Пресет<select id="pre"></select></label><div class="row"><button class="sm" id="sv">Зберегти свій…</button><button class="sm" id="del">Видалити свій</button></div><div class="row"><button class="sm" id="ex">Експорт JSON</button><button class="sm" id="im">Імпорт JSON</button><input type="file" id="jf" accept=".json,application/json" hidden></div>';
+  if(ty==='p')return'<label class="w">Пресет<select id="pre"></select></label><div class="row"><button class="sm" id="sv">Зберегти свій…</button><button class="sm" id="upd">Оновити пресет</button><button class="sm" id="del">Видалити свій</button></div><p class="hint">Як оновити пресет: оберіть свій пресет зі списку, змініть налаштування й натисніть «Оновити пресет» — він перезапишеться. «Зберегти свій…» створює новий пресет.</p><div class="row"><button class="sm" id="ex">Експорт JSON</button><button class="sm" id="im">Імпорт JSON</button><input type="file" id="jf" accept=".json,application/json" hidden></div>';
   if(ty==='u')return`<label class="w" data-for="img">${l}<input type="file" id="imgf" accept="image/*"></label><div class="imgbox" data-for="img"><img id="imgTh" alt="" hidden><span class="hint" id="imgInfo"></span><button type="button" class="sm rst" id="imgDel" hidden>Видалити зображення</button></div><p class="hint" data-for="img">Зображення замінює QR-код на кожній етикетці (вписується в квадрат зі збереженням пропорцій). PNG, JPEG, WebP, GIF, SVG. Зберігається лише в пам’яті сторінки.</p>`;
   if(ty==='h')return`<p class="hint" data-for="dm">${l}</p>`;
    if(ty==='q')return`<p class="hint">${l}</p>`;
@@ -1851,13 +1851,15 @@ document.addEventListener('change',e=>{const k=e.target.dataset&&e.target.datase
 $('#panes').addEventListener('click',e=>{
  if(e.target.dataset.c){const i=e.target.parentNode.querySelector('input');S[i.dataset.k]=e.target.dataset.c;i.value=e.target.dataset.c;later()}
  if(e.target.id==='sv'){const n=prompt(t('Назва пресету'));if(!n)return;const c=custom(),o={};layoutKeys.concat(['textColor','qrColor','qrBg','labelBg','borderColor']).forEach(x=>o[x]=S[x]);c[n]=o;localStorage.setItem('qr2a4.p',JSON.stringify(c));presets();$('#pre').value='c:'+n}
+ if(e.target.id==='upd'){const v=$('#pre').value;if(v[0]!=='c'){alert(t('Спочатку оберіть свій пресет у списку «Мої пресети».'));return}
+  const c=custom(),o={};layoutKeys.concat(['textColor','qrColor','qrBg','labelBg','borderColor']).forEach(x=>o[x]=S[x]);c[v.slice(2)]=o;localStorage.setItem('qr2a4.p',JSON.stringify(c));presets();$('#pre').value=v}
  if(RP[e.target.id])resetSection(e.target.id);
  if(e.target.id==='imgDel')clearImg();
  if(e.target.id==='ex'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'QR2A4',v:1,settings:S,presets:custom()},null,1)],{type:'application/json'}));a.download=`qr2a4-settings_${ts()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),999)}
  if(e.target.id==='im')$('#jf').click();
  if(e.target.id==='del'){const v=$('#pre').value;if(v[0]!=='c')return;const c=custom();delete c[v.slice(2)];localStorage.setItem('qr2a4.p',JSON.stringify(c));presets()}});
 $('#panes').addEventListener('change',async e=>{if(e.target.id!=='file')return;const f=e.target.files[0];if(!f)return;
- const t=(await f.text()).split(/\r?\n/).map(l=>l.split(/[;,\t]/)[0].trim().replace(/^"|"$/g,'')).filter(Boolean);
+ const t=(await f.text()).split(/\r?\n/).map(l=>l.split(/[;,\t]/).map(c=>c.trim().replace(/^"|"$/g,'')).join('\t').replace(/\t+$/,'')).filter(l=>l.split('\t')[0]);
  S.list=(S.list?S.list.replace(/\n*$/,'\n'):'')+t.join('\n');S.useList=true;fill();later();e.target.value=''});
 $('#panes').addEventListener('change',async e=>{if(e.target.id!=='imgf')return;const f=e.target.files[0];if(!f)return;await loadImg(f);e.target.value=''});
 $('#panes').addEventListener('change',async e=>{if(e.target.id!=='jf')return;const f=e.target.files[0];if(!f)return;
@@ -1913,6 +1915,7 @@ async function makePDF(test){
   doc.save(`${test?'test-grid':'qr-labels'}-${S.paper.toLowerCase()}_${ts()}.pdf`);
  }catch(e){alert(e.message)}finally{btn.disabled=false;set(0)}
 }
+function colInfo(){const e=$('#colInfo');if(!e)return;const f=items[0],mu=/\{\d+\}/.test((S.qrFmt||'')+(S.txtFmt||''));e.hidden=!(mu&&f);if(mu&&f)e.textContent=t('Перша етикетка: QR = «%1», текст = «%2».',f.qr,f.txt)+(f.txt===''?' ⚠ '+t('Текст порожній: у рядку немає такої колонки. Перевірте роздільник і вимкніть діапазон.'):'')}
 $('#vw').onclick=()=>{document.body.classList.toggle('pv');draw()};$('#pdf').onclick=()=>makePDF(false);
 applyTheme();presets();fill();$('#pre').value=localStorage.getItem('qr2a4.s')?'':'b:'+Object.keys(PRESETS)[0];
 update();applyLang();loadFont().catch(()=>{});

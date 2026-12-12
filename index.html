@@ -1634,15 +1634,18 @@ function qrRuns(t){ // горизонтальні серії темних мод
   r={n,runs}}catch(e){}
  return qc[key]=r;
 }
+const logoMods=n=>{let k=Math.max(1,Math.round(n*logoK()));if((n-k)%2)k++;return Math.min(k,n)};
+function qrCut(q){if(!(isQI()&&IMG))return q.runs;const k=logoMods(q.n),a=(q.n-k)/2,R=[];for(const[r,x,l] of q.runs){if(r<a||r>=a+k){R.push([r,x,l]);continue}if(x<a)R.push([r,x,Math.min(l,a-x)]);if(x+l>a+k){const t=Math.max(x,a+k);R.push([r,t,x+l-t])}}return R}
+function logoSide(c){const q=qrRuns(c.qr);return q?logoMods(q.n)*c.q.s/(q.n+2*(+S.quiet||0))*.9:0}
 function qrRects(c){ // координати модулів = той самий поворот на 90°, що й у layout
  const q=qrRuns(c.qr);if(!q)return[];const Z=+S.quiet||0,m=c.q.s/(q.n+2*Z);
- return q.runs.map(([r,x,l])=>S.rotate?[c.q.x+(r+Z)*m,c.q.y+c.q.s-(x+Z+l)*m,m,l*m]:[c.q.x+(x+Z)*m,c.q.y+(r+Z)*m,l*m,m]);
+ return qrCut(q).map(([r,x,l])=>S.rotate?[c.q.x+(r+Z)*m,c.q.y+c.q.s-(x+Z+l)*m,m,l*m]:[c.q.x+(x+Z)*m,c.q.y+(r+Z)*m,l*m,m]);
 }
 /* ---------- Своє зображення замість коду ---------- */
 let IMG=null;const IMG_MAX=1600,isImg=()=>S.codeType==='img',isQI=()=>S.codeType==='qrimg',logoK=()=>Math.min(35,Math.max(5,+S.logoPct||22))/100;
 function imgBox(c,sd){const s=sd||c.q.s,a=IMG.w/IMG.h;return{dw:a>=1?s:s*a,dh:a>=1?s/a:s,cx:c.q.x+c.q.s/2,cy:c.q.y+c.q.s/2}} // вписати в квадрат коду зі збереженням пропорцій
 const qrPathSvg=c=>`<path fill="${S.qrColor}" d="${qrRects(c).map(([x,y,w,h])=>`M${x.toFixed(3)} ${y.toFixed(3)}h${w.toFixed(3)}v${h.toFixed(3)}h-${w.toFixed(3)}z`).join('')}"/>`;
-function logoSvg(c){const sd=c.q.s*logoK(),{dw,dh,cx,cy}=imgBox(c,sd),b=sd*1.08,f=v=>v.toFixed(3);return`<rect x="${f(cx-b/2)}" y="${f(cy-b/2)}" width="${f(b)}" height="${f(b)}" fill="${S.qrBg}"/><use href="#uimg" transform="${S.rotate?`translate(${f(cx)} ${f(cy)}) rotate(-90) translate(${f(-dw/2)} ${f(-dh/2)})`:`translate(${f(cx-dw/2)} ${f(cy-dh/2)})`} scale(${f(dw)} ${f(dh)})"/>`}
+function logoSvg(c){const sd=logoSide(c),{dw,dh,cx,cy}=imgBox(c,sd),f=v=>v.toFixed(3);return`<use href="#uimg" transform="${S.rotate?`translate(${f(cx)} ${f(cy)}) rotate(-90) translate(${f(-dw/2)} ${f(-dh/2)})`:`translate(${f(cx-dw/2)} ${f(cy-dh/2)})`} scale(${f(dw)} ${f(dh)})"/>`}
 function codeSvg(c){if(isQI())return qrPathSvg(c)+(IMG?logoSvg(c):'');
  if(!isImg())return`<path fill="${S.qrColor}" d="${qrRects(c).map(([x,y,w,h])=>`M${x.toFixed(3)} ${y.toFixed(3)}h${w.toFixed(3)}v${h.toFixed(3)}h-${w.toFixed(3)}z`).join('')}"/>`;
  if(!IMG)return`<rect x="${c.q.x}" y="${c.q.y}" width="${c.q.s}" height="${c.q.s}" fill="url(#h)" stroke="#9aa3b2" stroke-width=".2" stroke-dasharray=".8 .6"/>`;
@@ -1915,7 +1918,7 @@ async function makePDF(test){
     else{if(!qrRuns(c.qr))throw new Error(t('Не вдалося закодувати «%1» обраним типом коду (задовгий рядок).',c.qr));
     if(vp){for(const [x,y,w,h] of qrRects(c)){doc.moveTo(x,y);doc.lineTo(x+w,y);doc.lineTo(x+w,y+h);doc.lineTo(x,y+h);doc.close()}doc.fill()}
     else for(const [x,y,w,h] of qrRects(c))doc.rect(x,y,w,h,'F')}
-    if(qi){const sd=c.q.s*logoK(),{dw,dh,cx,cy}=imgBox(c,sd),b=sd*1.08;doc.setFillColor(...rgb(s.qrBg));doc.rect(cx-b/2,cy-b/2,b,b,'F');if(S.rotate)doc.addImage(imgData,imgFmt,cx-dh/2,cy-dw/2,dh,dw,imgAlias,'FAST');else doc.addImage(imgData,imgFmt,cx-dw/2,cy-dh/2,dw,dh,imgAlias,'FAST');doc.setFillColor(...rgb(s.qrColor))}
+    if(qi){const sd=logoSide(c),{dw,dh,cx,cy}=imgBox(c,sd);if(S.rotate)doc.addImage(imgData,imgFmt,cx-dh/2,cy-dw/2,dh,dw,imgAlias,'FAST');else doc.addImage(imgData,imgFmt,cx-dw/2,cy-dh/2,dw,dh,imgAlias,'FAST')}
     doc.setFontSize(c.t.size);const tw=doc.getTextWidth(c.t.str);if(c.t.rot)doc.text(c.t.str,c.t.x,c.t.y+tw/2,{angle:90});else doc.text(c.t.str,c.t.x-tw/2,c.t.y);
     if(++done%25===0){set(5+95*done/total);await new Promise(r=>setTimeout(r))}
    }

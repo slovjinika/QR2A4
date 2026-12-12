@@ -1,4 +1,3 @@
-![image](img/105x99-gen-qrcode-54.jpg)
 ![image](img/105x99-gen-qrcode-216.jpg)
 ![image](img/Screenshot_2026-12-10-11-40-48-73_40deb401b9ffe8e1df2f1cc5ba480b12.jpg)
 Генеруйте стікери для інвентаризації, використовуючи самоклейний папір для ТТН (А4, 105х99 мм)

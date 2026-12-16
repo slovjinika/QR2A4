@@ -169,7 +169,7 @@ footer{text-align:center}footer a{color:var(--pr);font-weight:600;text-decoratio
    <label class="sg"><input type="radio" name="style" value="dt"><span data-i="dt">Dots</span></label>
   </div></div></details>
 
-  <details class="card"><summary data-i="ecc">Error correction</summary><div class="body"><div class="seg">
+  <details class="card" id="eccc"><summary data-i="ecc">Error correction</summary><div class="body"><div class="seg">
    <label class="sg"><input type="radio" name="ecc" value="0"><span>L · 7%</span></label>
    <label class="sg"><input type="radio" name="ecc" value="1" checked><span>M · 15%</span></label>
    <label class="sg"><input type="radio" name="ecc" value="2"><span>Q · 25%</span></label>
@@ -190,12 +190,14 @@ footer{text-align:center}footer a{color:var(--pr);font-weight:600;text-decoratio
      <label class="sg"><input type="radio" name="fip" value="b"><span data-i="fiB">Both</span></label>
     </div>
     <div class="row" id="fsr" hidden><button type="button" class="btn" id="fsb"><span class="gp" id="fsp"></span><span data-i="chg">Choose symbol</span></button></div>
+    <div id="dcr" hidden><div class="fl" style="margin-top:14px"><span data-i="dsy">Frame decoration symbol</span></div>
+     <div class="row" style="margin-top:6px"><button type="button" class="btn" id="dsb"><span class="gp" id="dsp"></span><span data-i="chg">Choose symbol</span></button><button type="button" class="btn" id="dsr" data-i="dflt">Default</button></div></div>
     <div class="pk"><label class="col"><input type="color" id="fc" value="#111827"><span data-i="fColor">Frame color</span></label><div class="sw" data-f="fc"></div></div>
    </div></div></details>
 
   <details class="card"><summary data-i="font">Text font</summary><div class="body"><div class="row" style="margin-top:0">
    <select class="inp" id="fnt" style="width:auto;margin:0">
-    <option value="sans" data-i="fSans">Sans</option><option value="serif" data-i="fSerif">Serif</option><option value="mono" data-i="fMono">Mono</option>
+    <option value="Geologica" selected>Geologica</option><option value="sans" data-i="fSans">Sans</option><option value="serif" data-i="fSerif">Serif</option><option value="mono" data-i="fMono">Mono</option>
     <option value="Inter">Inter</option><option value="Roboto">Roboto</option><option value="Noto Sans">Noto Sans</option></select>
    <button class="btn" id="fupb" data-i="fUp">Upload font</button><input type="file" id="fup" accept=".ttf,.otf,.woff,.woff2" hidden>
   </div></div></details>
@@ -750,6 +752,8 @@ zh:{chg:'选择符号',fsy:'文字旁的符号',fiL:'左',fiR:'右',fiB:'两侧'
 de:{chg:'Symbol wählen',fsy:'Symbol im Text',fiL:'Links',fiR:'Rechts',fiB:'Beidseitig',lblgen:'Etikettengenerator'},
 fr:{chg:'Choisir un symbole',fsy:'Symbole dans le texte',fiL:'Gauche',fiR:'Droite',fiB:'Des deux côtés',lblgen:"Générateur d'étiquettes"}};
 for(const l in X3)Object.assign(L[l],X3[l]);
+const X4={en:{dsy:'Frame decoration symbol',dflt:'Default'},uk:{dsy:'Символ декору рамки',dflt:'За замовчуванням'},ja:{dsy:'フレーム装飾のシンボル',dflt:'既定'},es:{dsy:'Símbolo decorativo del marco',dflt:'Predeterminado'},zh:{dsy:'边框装饰符号',dflt:'默认'},de:{dsy:'Dekorsymbol des Rahmens',dflt:'Standard'},fr:{dsy:'Symbole décoratif du cadre',dflt:'Par défaut'}};
+for(const l in X4)Object.assign(L[l],X4[l]);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const THS=['auto','light','dracula','tritan','hcl','hcd'],THK=['thAuto','thLight','thDra','thTri','thHcl','thHcd'];
 let lang=ls.get('pq-lang');if(!L[lang])lang=L[navigator.language.slice(0,2).toLowerCase()]?navigator.language.slice(0,2).toLowerCase():'en';
@@ -900,16 +904,17 @@ const R=(a,b,w,h,r,t)=>`<rect x="${a}" y="${b}" width="${w}" height="${h}" rx="$
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 /* 0 = none, 1..15 = frame styles; returns canvas size, QR position and svg drawn before/after the code */
-function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null){
+function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null,dd=null){
  const lt=lum(fc)>.45?'#111':'#fff',n=lines.length,sk=`stroke="${fc}" fill="none"`,ex=(n-1)*(40+gap),
- wf=(cx,cy,r,col,sw)=>`<g fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round">${[1,2,3].map(k=>{const b=r*k/3,a=b*.7071;return `<path d="M${cx-a} ${cy-a}A${b} ${b} 0 0 1 ${cx+a} ${cy-a}"/>`}).join('')}</g><circle cx="${cx}" cy="${cy}" r="${sw*.9}" fill="${col}"/>`,
- ht=(cx,cy,z,col)=>`<path transform="translate(${cx} ${cy}) scale(${z})" d="M0 .9C-1.2 0 -1 -.9 -.4 -.9C-.1 -.9 0 -.7 0 -.55C0 -.7 .1 -.9 .4 -.9C1 -.9 1.2 0 0 .9Z" fill="${col}"/>`,
+ gl=(cx,cy,fz,col)=>`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="${dd.fam}" font-weight="400" font-size="${fz.toFixed(1)}" fill="${dd.c||col}">${esc(dd.g)}</text>`,
+ wf=(cx,cy,r,col,sw)=>dd?gl(cx,cy-r*.42,r*1.35,col):`<g fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round">${[1,2,3].map(k=>{const b=r*k/3,a=b*.7071;return `<path d="M${cx-a} ${cy-a}A${b} ${b} 0 0 1 ${cx+a} ${cy-a}"/>`}).join('')}</g><circle cx="${cx}" cy="${cy}" r="${sw*.9}" fill="${col}"/>`,
+ ht=(cx,cy,z,col)=>dd?gl(cx,cy,z*2.4,col):`<path transform="translate(${cx} ${cy}) scale(${z})" d="M0 .9C-1.2 0 -1 -.9 -.4 -.9C-.1 -.9 0 -.7 0 -.55C0 -.7 .1 -.9 .4 -.9C1 -.9 1.2 0 0 .9Z" fill="${col}"/>`,
  icn=(k,m)=>fi?((fi.pos!='r'&&k==0?1:0)+(fi.pos!='l'&&k==m-1?1:0)):0,
  w0=Math.max(1,...lines.map((l,k)=>[...l].length+2*icn(k,lines.length))),
  tt=(cx,cy,mw,col,mx=40,rot=0,ls=lines)=>{const m=ls.length,v0=Math.max(1,...ls.map((l,k)=>[...l].length+2*icn(k,m))),fs=Math.max(8,Math.min(mx,(mw-v0*lsp)/(v0*.68))),h=m*fs+(m-1)*gap,
   t=ls.map((l,k)=>{const lf=fi&&fi.pos!='r'&&k==0,rg=fi&&fi.pos!='l'&&k==m-1,
    ic=fi?`<tspan font-family="${fi.fam}" font-weight="400" font-size="${(fs*1.15).toFixed(1)}"${fi.c?` fill="${fi.c}"`:''}>${esc(fi.g)}</tspan>`:'';
-   return `<text x="${(cx+lsp/2).toFixed(1)}" y="${(cy-h/2+fs/2+k*(fs+gap)).toFixed(1)}" text-anchor="middle" dominant-baseline="central" letter-spacing="${lsp}" font-family="${ff}" font-weight="700" font-size="${fs.toFixed(1)}" fill="${col}">${lf?ic+'&#160;':''}${esc(l)}${rg?'&#160;'+ic:''}</text>`}).join('');
+   return `<text x="${(cx+lsp/2).toFixed(1)}" y="${(cy-h/2+fs/2+k*(fs+gap)+fs*.36).toFixed(1)}" text-anchor="middle" letter-spacing="${lsp}" font-family="${ff}" font-weight="700" font-size="${fs.toFixed(1)}" fill="${col}">${lf?ic+'&#160;':''}${esc(l)}${rg?'&#160;'+ic:''}</text>`}).join('');
   return rot?`<g transform="rotate(${rot} ${cx} ${cy})">${t}</g>`:t};
  let p=20,W,H,x,y,pre='',post='';const bgr=()=>R(0,0,W,H,0,`fill="${bg}"`);
  switch(i){
@@ -949,7 +954,7 @@ function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null){
  /* 16-20 parcels */
  case 16:{const b=70+ex;W=s+2*p;H=44+s+p+b;x=p;y=44;
   pre=R(0,0,W,H,12,`fill="${fc}"`)+R(0,10,W,24,0,`fill="${lt}" fill-opacity=".28"`)+R(x,y,s,s,10,`fill="${bg}"`);post=tt(W/2,(y+s+H)/2,W-60,lt);break}
- case 18:{const b=84+ex;W=s+2*p;H=W+b;x=y=p;const cy=(p+s+H)/2,ar=a=>`<path d="M${a} ${cy+16}V${cy-16}M${a-10} ${cy-6}L${a} ${cy-16}L${a+10} ${cy-6}" stroke="${lt}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ case 18:{const b=84+ex;W=s+2*p;H=W+b;x=y=p;const cy=(p+s+H)/2,ar=a=>dd?gl(a,cy,44,lt):`<path d="M${a} ${cy+16}V${cy-16}M${a-10} ${cy-6}L${a} ${cy-16}L${a+10} ${cy-6}" stroke="${lt}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
   pre=R(0,0,W,H,14,`fill="${fc}"`)+R(x,y,s,s,8,`fill="${bg}"`)+ar(p+24)+ar(W-p-24);post=tt(W/2,cy,W-150,lt);break}
  case 19:{p=28;const b=70+ex;W=s+2*p;x=p;y=60;H=y+s+16+b;
   pre=bgr()+R(12,48,W-24,H-48,12,`fill="${fc}"`)+R(0,0,W,42,10,`fill="${fc}"`)+R(x,y,s,s,10,`fill="${bg}"`);post=tt(W/2,(y+s+16+H)/2,W-70,lt);break}
@@ -980,7 +985,7 @@ function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null){
   pre=R(e,0,sc,sc,20,`fill="${fc}"`)+R(x,y,s,s,6,`fill="${bg}"`)+R(0,sc,W,bh,14,`fill="${fc}"`)+R(W/2-46,sc,92,12,6,`fill="${bg}"`);post=tt(W/2,sc+bh/2+6,W-90,lt,30);break}
  case 29:{p=16;const tb=48,b=64+ex;W=s+2*p;x=p;y=tb+p;H=y+s+p+b;const cy=(y+s+H)/2;
   pre=R(0,0,W,H,14,`fill="${fc}"`)+R(0,0,W,tb,14,`fill="#000" fill-opacity=".25"`)+[0,1,2].map(k=>`<circle cx="${26+k*22}" cy="${tb/2}" r="6" fill="${lt}" fill-opacity=".85"/>`).join('')+R(x,y,s,s,6,`fill="${bg}"`);
-  post=`<text x="${p+6}" y="${cy}" dominant-baseline="central" font-family="monospace" font-size="34" font-weight="700" fill="${lt}">&gt;_</text>`+tt(W/2+22,cy,W-170,lt);break}
+  post=(dd?gl(p+24,cy,40,lt):`<text x="${p+6}" y="${cy+12}" font-family="monospace" font-size="34" font-weight="700" fill="${lt}">&gt;_</text>`)+tt(W/2+22,cy,W-170,lt);break}
  case 30:{p=22;W=s+2*p;const hb=56+ex,bw=Math.min(W-80,w0*(26+lsp)+44);x=p;y=hb+p;H=y+s+p;let st='';
   for(let k=0;k<4;k++)st+=R(14,hb/2-14+k*8,W-28,3,0,`fill="${fc}"`);
   pre=bgr()+R(3,3,W-6,H-6,0,`fill="${bg}" stroke="${fc}" stroke-width="6"`)+R(3,3,W-6,hb,0,`fill="${bg}" stroke="${fc}" stroke-width="6"`)+st+R((W-bw)/2,8,bw,hb-10,0,`fill="${bg}"`);post=tt(W/2,hb/2+1,bw-24,fc,30);break}
@@ -991,7 +996,7 @@ function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null){
  case 32:{const bh=64+ex;W=s+2*p;x=y=p;const by=p+s+14;H=by+bh+p;
   pre=bgr()+R(x,y,s,s,14,`fill="${bg}" stroke="${fc}" stroke-width="5"`)+R(p,by,s,bh,Math.min(32,bh/2),`fill="${fc}"`);post=ht(p+42,by+bh/2+2,17,lt)+tt(W/2+22,by+bh/2,s-110,lt);break}
  case 33:{p=24;const b=70+ex,cr=24;W=s+2*p;x=p;y=p+cr;H=y+s+b;let cn='';
-  for(let k=0;k<5;k++){const cx=x+cr+4+k*(s-2*cr-8)/4;cn+=`<circle cx="${cx}" cy="${y}" r="${cr}" fill="${fc}"/><circle cx="${cx}" cy="${y}" r="${cr-7}" fill="none" stroke="${lt}" stroke-opacity=".55" stroke-width="3"/>`}
+  for(let k=0;k<5;k++){const cx=x+cr+4+k*(s-2*cr-8)/4;cn+=`<circle cx="${cx}" cy="${y}" r="${cr}" fill="${fc}"/>${dd?gl(cx,y-cr*.5,cr*.95,lt):`<circle cx="${cx}" cy="${y}" r="${cr-7}" fill="none" stroke="${lt}" stroke-opacity=".55" stroke-width="3"/>`}`}
   pre=bgr()+cn+R(x,y,s,s,14,`fill="${bg}" stroke="${fc}" stroke-width="6"`);post=tt(W/2,(y+s+H)/2,W-60,fc);break}
  case 34:{p=26;const ld=40,b=76+ex;W=s+2*p;x=p;y=ld+p;H=y+s+b;
   pre=bgr()+R(4,ld-2,W-8,H-ld-2,44,`fill="${bg}" stroke="${fc}" stroke-width="8"`)+R(W*.16,2,W*.68,ld,12,`fill="${fc}"`)+ht(W/2,ld/2+3,10,lt)+R(x,y,s,s,12,`fill="${bg}"`);post=tt(W/2,(y+s+H)/2,W-90,fc);break}
@@ -1016,7 +1021,7 @@ function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null){
  return{W,H,x,y,pre,post}}
 
 function build(qr,px,o){
- const{n,m,qz,fin}=qr,u=10,side=(n+2*qz)*u,f=frame(o.fr,side,o.fc,o.bg,o.lines,o.gap,o.ff,qz*u,o.ls||0,o.fi),
+ const{n,m,qz,fin}=qr,u=10,side=(n+2*qz)*u,f=frame(o.fr,side,o.fc,o.bg,o.lines,o.gap,o.ff,qz*u,o.ls||0,o.fi,o.dd),
  ox=f.x+qz*u,oy=f.y+qz*u,cx=f.x+side/2,cy=f.y+side/2,lg=o.lm!='off'&&!qr.dm,pl=lg?n*u*.25:0;
  let d='',e='';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
@@ -1027,7 +1032,7 @@ function build(qr,px,o){
   else if(o.st=='rd'||fi)e+=`<rect x="${X}" y="${Y}" width="${u}" height="${u}" rx="${fi&&o.st=='dt'?2.5:3.6}"/>`;
   else e+=`<circle cx="${X+u/2}" cy="${Y+u/2}" r="${u*.46}"/>`}
  let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${Math.round(px*f.H/f.W)}" viewBox="0 0 ${f.W} ${f.H}">${o.css?`<defs><style>${o.css}</style></defs>`:''}${f.pre}<g fill="${o.fg}">${d?`<path d="${d}"/>`:''}${e}</g>`;
- if(lg){const g=pl-u*1.4,tx=(sz,yy,t)=>`<text x="${cx}" y="${yy}" text-anchor="middle" dominant-baseline="central" font-family="${o.ff}" font-weight="700" font-size="${sz}" fill="${o.bg}">${t}</text>`;
+ if(lg){const g=pl-u*1.4,tx=(sz,yy,t)=>`<text x="${cx}" y="${(yy+sz*.36).toFixed(1)}" text-anchor="middle" font-family="${o.ff}" font-weight="700" font-size="${sz}" fill="${o.bg}">${t}</text>`;
   s+=R(cx-pl/2,cy-pl/2,pl,pl,u*1.2,`fill="${o.bg}"`);
   if(o.lm=='img'&&o.img)s+=`<image href="${o.img}" x="${cx-g/2}" y="${cy-g/2}" width="${g}" height="${g}" preserveAspectRatio="xMidYMid meet"/>`;
   else if(o.lm=='badge')s+=R(cx-g/2,cy-g/2,g,g,u*.9,`fill="${o.fg}"`)+tx(g*.3,cy-g*.17,'SCAN')+tx(g*.3,cy+g*.17,'ME');
@@ -1040,7 +1045,7 @@ function paint(cv,px,cb,t){
  im.src=u}
 
 /* ===== Web fonts: fetched on demand as tiny subsets and embedded into the SVG ===== */
-const FD={sans:["'Segoe UI',Roboto,Helvetica,Arial,sans-serif"],serif:["Georgia,'Times New Roman',serif"],mono:["ui-monospace,Consolas,'Courier New',monospace"],Inter:["'Inter',sans-serif",'Inter'],Roboto:["'Roboto',sans-serif",'Roboto'],'Noto Sans':["'Noto Sans',sans-serif",'Noto+Sans'],custom:["'PCustom',sans-serif"]};
+const FD={sans:["'Segoe UI',Roboto,Helvetica,Arial,sans-serif"],serif:["Georgia,'Times New Roman',serif"],mono:["ui-monospace,Consolas,'Courier New',monospace"],Geologica:["'Geologica','Segoe UI',Arial,sans-serif",'Geologica'],Inter:["'Inter',sans-serif",'Inter'],Roboto:["'Roboto',sans-serif",'Roboto'],'Noto Sans':["'Noto Sans',sans-serif",'Noto+Sans'],custom:["'PCustom',sans-serif"]};
 const GU='https://fonts.googleapis.com/css2?family=';
 const MS0=['home','favorite','star','language','call','mail','wifi','location_on','shopping_cart','restaurant','local_cafe','music_note','photo_camera','bolt','lock','person','work','school','flight','cake','pets','eco','qr_code_scanner','thumb_up'];
 let MSL=null,EML=null;const lkd={},FC={};
@@ -1068,7 +1073,7 @@ function FT(){let l=q('#ftext').value.split('\n').map(t=>t.trim()).filter(Boolea
  const v=parseFloat(q('#flh').value),w=parseFloat(q('#fls').value);
  return{lines:l,gap:(isNaN(v)?2:Math.max(0,Math.min(40,v)))*1.333,ls:(isNaN(w)?2:Math.max(0,Math.min(20,w)))*1.333}}
 function opts(){const g=n=>q(`input[name=${n}]:checked`).value,fk=q('#fnt').value,l=SY.logo;
- return{fg:q('#fg').value,bg:q('#bg').value,fc:q('#fc').value,st:g('style'),fr:+g('frame'),...FT(),fk,ff:FD[fk][0],lm:g('lgm'),sf:l.sf,gl:l.g,img:lgImg,sc:l.c,fip:g('fip'),fy:SY.frame}}
+ return{fg:q('#fg').value,bg:q('#bg').value,fc:q('#fc').value,st:g('style'),fr:+g('frame'),...FT(),fk,ff:FD[fk][0],lm:g('lgm'),sf:l.sf,gl:l.g,img:lgImg,sc:l.c,fip:g('fip'),fy:SY.frame,dc:SY.deco}}
 function chk(){const a=lum(q('#fg').value),b=lum(q('#bg').value),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05),bad=r<3,inv=!bad&&a>b,el=q('#ct');
  el.className='ct '+(bad?'bad':inv?'warn':'ok');el.textContent=T(bad?'cLow':inv?'cInv':'cOk',{r:r.toFixed(1)})}
 let burnT=0,burnW=0,bwant=0;
@@ -1078,8 +1083,8 @@ function burn(){const d=Date.now()-burnT;
  burnT=Date.now();const s=q('#stage');s.classList.remove('burn');void s.offsetWidth;s.classList.add('burn');setTimeout(()=>s.classList.remove('burn'),1050)}
 function upd(){
  chk();
- const dm=q('input[name=fmt]:checked').value=='dm',o=opts(),useL=o.lm!='off'&&!dm;
- q('#fopts').hidden=!o.fr;q('#fsr').hidden=!o.fr||o.fip=='none';q('#pb').hidden=o.lm!='sym';q('#pi').hidden=o.lm!='img';
+ const dm=q('input[name=fmt]:checked').value=='dm',o=opts(),useL=o.lm!='off'&&!dm;q('#eccc').hidden=dm;if(phF!==dm)setPh(dm);
+ q('#fopts').hidden=!o.fr;q('#fsr').hidden=!o.fr||o.fip=='none';q('#dcr').hidden=!DECO.includes(o.fr);q('#pb').hidden=o.lm!='sym';q('#pi').hidden=o.lm!='img';
  qa('input[name=ecc]').forEach(r=>r.disabled=useL||dm);
  if(useL){if(prevE===null)prevE=q('input[name=ecc]:checked').value;q('input[name=ecc][value="3"]').checked=true}
  else if(prevE!==null){q(`input[name=ecc][value="${prevE}"]`).checked=true;prevE=null}
@@ -1093,6 +1098,7 @@ function upd(){
   ch=[...new Set((o.fr?o.lines.join(''):'')+(eff&&o.lm=='badge'?'SCAN ME':''))].join('');let kms='',kem='';
  if(eff&&o.lm=='sym')(o.sf=='ms'?ms:em).add(o.gl);
  if(fon)(fy.sf=='ms'?ms:em).add(fy.g);
+ const dcOn=DECO.includes(o.fr)&&o.dc.on;if(dcOn)(o.dc.sf=='ms'?ms:em).add(o.dc.g);
  if(fd[1]&&ch)need.push([fd[1]+ch,GU+fd[1]+':wght@700&text='+encodeURIComponent(ch)]);
  if(ms.size){const a=[...ms].sort();kms='ms:'+a;need.push([kms,GU+'Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0&icon_names='+a.join(',')])}
  if(em.size){const a=[...em].join('');kem='em:'+a;need.push([kem,GU+'Noto+Emoji:wght@500&text='+encodeURIComponent(a)])}
@@ -1100,6 +1106,7 @@ function upd(){
  o.css=need.map(([k])=>FC[k]).join('')+(o.fk=='custom'?cf:'');
  o.sym=eff&&o.lm=='sym'&&!!FC[o.sf=='ms'?kms:kem];
  o.fi=fon&&FC[fy.sf=='ms'?kms:kem]?{fam:sfam(fy.sf),g:fy.g,c:fy.c,pos:o.fip}:null;
+ o.dd=dcOn&&FC[o.dc.sf=='ms'?kms:kem]?{fam:sfam(o.dc.sf),g:o.dc.g,c:o.dc.c}:null;
  O=o;st.textContent=(dm?'Data Matrix':'QR')+' · '+T('info',{n:S.n});
  const sig=(dm?'d':'q')+d;if(sig!==lastSig){lastSig=sig;bwant=1}
  paint(q('#cv'),720,()=>{stg.classList.remove('empty');if(bwant){bwant=0;burn()}},++tk)}
@@ -1115,14 +1122,15 @@ function renderFields(){
  qa('#fields [data-k]').forEach(el=>{const k=el.dataset.k;if(V[cur][k]===undefined)V[cur][k]=F[cur].find(f=>f[0]==k)[3];el.value=V[cur][k]});
  tr(q('#fields'));upd()}
 /* symbol picker (modal), shared by the logo and the frame caption: full lists, search (Material), top-10 most used per font set */
-const SY={logo:{sf:'ms',g:'home',c:null},frame:{sf:'ms',g:'favorite',c:null}},DM={logo:'home',frame:'favorite'};
+const SY={logo:{sf:'ms',g:'home',c:null},frame:{sf:'ms',g:'favorite',c:null},deco:{sf:'ms',g:'favorite',c:null,on:false}},DM={logo:'home',frame:'favorite',deco:'favorite'},DECO=[18,21,24,25,29,31,32,33,34,35,37,39];
 let tg='logo',US={};try{US=JSON.parse(ls.get('pq-use')||'{}')||{}}catch(e){}
 const sfam=sf=>sf=='ms'?"'Material Symbols Outlined'":"'Noto Emoji'";
 const sfu=sf=>GU+(sf=='ms'?'Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0':'Noto+Emoji:wght@500');
 const fontDoc=sf=>lkd[sf]||(lkd[sf]=lk(sfu(sf)).then(()=>document.fonts.load(`24px ${sfam(sf)}`,sf=='ms'?'home':'⭐')).catch(()=>0));
 const autoC=t=>t=='logo'?q('#fg').value:(lum(q('#fc').value)>.45?'#111111':'#ffffff');
-function symPrev(){const on={logo:q('input[name=lgm]:checked').value=='sym',frame:q('input[name=fip]:checked').value!='none'};
- [['logo','#lsp'],['frame','#fsp']].forEach(([t,id])=>{const e=q(id),y=SY[t];e.textContent=y.g;e.style.fontFamily=sfam(y.sf);e.classList.remove('ld');if(on[t])fontDoc(y.sf).then(()=>e.classList.add('ld'))})}
+function symPrev(){const fr=+q('input[name=frame]:checked').value,
+ on={logo:q('input[name=lgm]:checked').value=='sym',frame:q('input[name=fip]:checked').value!='none',deco:DECO.includes(fr)&&SY.deco.on};
+ [['logo','#lsp'],['frame','#fsp'],['deco','#dsp']].forEach(([t,id])=>{const e=q(id),y=SY[t];e.textContent=t=='deco'&&!y.on?'':y.g;e.style.fontFamily=sfam(y.sf);e.classList.remove('ld');if(on[t])fontDoc(y.sf).then(()=>e.classList.add('ld'))})}
 let gItems=[],gView=[],gN=0,gTok=0;
 const gb=g=>`<button type="button" class="g${g==SY[tg].g?' on':''}" data-g="${g}" title="${g}">${g}</button>`;
 function gMore(){const a=gView.slice(gN,gN+240);gN+=a.length;q('#gr').insertAdjacentHTML('beforeend',a.map(gb).join(''))}
@@ -1132,7 +1140,7 @@ function bump(g){const k=q('input[name=sf]:checked').value,u=US[k]||(US[k]={}),e
 function renderTop(){const k=q('input[name=sf]:checked').value,
  a=Object.entries(US[k]||{}).sort((x,y)=>y[1].c-x[1].c||y[1].t-x[1].t).slice(0,10).map(e=>e[0]);
  q('#tpw').hidden=!a.length;q('#tp').innerHTML=a.map(gb).join('')}
-const pick=e=>{const b=e.target.closest('[data-g]');if(!b)return;SY[tg].g=b.dataset.g;bump(SY[tg].g);symPrev();q('#pd').close();upd()};
+const pick=e=>{const b=e.target.closest('[data-g]');if(!b)return;SY[tg].g=b.dataset.g;if(tg=='deco')SY.deco.on=true;bump(SY[tg].g);symPrev();q('#pd').close();upd()};
 function openPicker(t){tg=t;const y=SY[t];q(`input[name=sf][value=${y.sf}]`).checked=true;q('#sc').value=y.c||autoC(t);q('#pd').showModal();grid()}
 async function grid(){
  const ms=q('input[name=sf]:checked').value=='ms',t=++gTok,k=ms?'ms':'em',fam=sfam(k),bx=[q('#gr'),q('#tp')],y=SY[tg];
@@ -1156,14 +1164,16 @@ const FG={16:'📦',21:'📶',26:'💻',31:'💳',36:'🤲'};
 q('#frs').innerHTML=Array.from({length:41},(_,i)=>i).filter(i=>i!=17).map(i=>{const f=frame(i,300,'#64748b','#fff',['AB'],2.7,'sans-serif',40,2);
  return (FG[i]?`<span class="fh">${FG[i]}</span>`:'')+`<label class="sg fi"><input type="radio" name="frame" value="${i}"${i?'':' checked'}><span><svg viewBox="0 0 ${f.W} ${f.H}" aria-label="${i}">${f.pre}<rect x="${f.x}" y="${f.y}" width="300" height="300" fill="#cbd5e1"/>${f.post}</svg></span></label>`}).join('');
 /* blurred grey placeholder shown while there is no data */
-(()=>{const r=makeQR('ProstoQR',1,1);r.qz=4;r.fin=(x,y)=>(x<7&&y<7)||(x>=r.n-7&&y<7)||(x<7&&y>=r.n-7);
- q('#ph').innerHTML=build(r,300,{fg:'#111827',bg:'#ffffff',fc:'#000',st:'rd',fr:0,lines:[''],gap:0,ff:'',lm:'off',css:''})})();
+let phF=null;
+function setPh(dm){phF=dm;const r=dm?makeDM('ProstoQR'):makeQR('ProstoQR',1,1);
+ if(!dm){r.qz=4;r.fin=(x,y)=>(x<7&&y<7)||(x>=r.n-7&&y<7)||(x<7&&y>=r.n-7)}
+ q('#ph').innerHTML=build(r,300,{fg:'#111827',bg:'#ffffff',fc:'#000',st:'rd',fr:0,lines:[''],gap:0,ff:'',lm:'off',css:''})}
 
 q('#tabs').innerHTML=TY.map(t=>`<button class="tab" data-t="${t}" data-i="t_${t}"></button>`).join('');
 q('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){cur=b.dataset.t;renderFields()}};
 q('#fields').addEventListener('input',e=>{const k=e.target.dataset.k;if(k)V[cur][k]=e.target.value});
-document.addEventListener('input',e=>{const t=e.target;if(t.id=='sc')SY[tg].c=t.value;if(t.id=='gs')gFilter();if(t.name=='sf'){SY[tg].sf=t.value;SY[tg].g=t.value=='ms'?DM[tg]:'⭐';grid()}if(t.name=='lgm'||t.name=='fip')symPrev();sched()});
-q('#gr').onclick=q('#tp').onclick=pick;q('#gw').onscroll=e=>{const w=e.target;if(w.scrollTop+w.clientHeight>w.scrollHeight-200&&gN<gView.length)gMore()};q('#sca').onclick=()=>{SY[tg].c=null;q('#sc').value=autoC(tg);upd()};q('#lsb').onclick=()=>openPicker('logo');q('#fsb').onclick=()=>openPicker('frame');q('#pdx').onclick=()=>q('#pd').close();q('#pd').onclose=()=>{symPrev();upd()};
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='sc')SY[tg].c=t.value;if(t.id=='gs')gFilter();if(t.name=='sf'){SY[tg].sf=t.value;SY[tg].g=t.value=='ms'?DM[tg]:'⭐';grid()}if(t.name=='lgm'||t.name=='fip'||t.name=='frame')symPrev();sched()});
+q('#gr').onclick=q('#tp').onclick=pick;q('#gw').onscroll=e=>{const w=e.target;if(w.scrollTop+w.clientHeight>w.scrollHeight-200&&gN<gView.length)gMore()};q('#sca').onclick=()=>{SY[tg].c=null;q('#sc').value=autoC(tg);upd()};q('#lsb').onclick=()=>openPicker('logo');q('#fsb').onclick=()=>openPicker('frame');q('#dsb').onclick=()=>openPicker('deco');q('#dsr').onclick=()=>{SY.deco.on=false;symPrev();upd()};q('#pdx').onclick=()=>q('#pd').close();q('#pd').onclose=()=>{symPrev();upd()};
 q('#stage').onclick=()=>{if(!S)return;burnT=0;burn();if(matchMedia('(max-width:900px)').matches)q('.right .card').classList.toggle('big')};
 q('#abt').onclick=()=>q('#ab').showModal();q('#abx').onclick=()=>q('#ab').close();
 q('#sl').onchange=e=>{lang=e.target.value;ls.set('pq-lang',lang);applyLang()};
@@ -1175,9 +1185,10 @@ q('#lf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileRea
 q('#fupb').onclick=()=>q('#fup').click();
 q('#fup').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
  r.onload=()=>{cf=`@font-face{font-family:'PCustom';src:url("${r.result}")}`;const s=q('#fnt');if(!q('#fnt option[value=custom]'))s.add(new Option(f.name,'custom'));s.value='custom';upd()};r.readAsDataURL(f);e.target.value=''};
+const ts=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return ''+d.getFullYear()+z(d.getMonth()+1)+z(d.getDate())+'T'+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds())};
 const dl=(h,n)=>{const a=document.createElement('a');a.href=h;a.download=n;document.body.appendChild(a);a.click();a.remove()};
-q('#dsvg').onclick=()=>{if(S)dl(URL.createObjectURL(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+build(S,1000,O)],{type:'image/svg+xml'})),'prostoqr.svg')};
-q('#dpng').onclick=()=>{if(!S)return;const c=document.createElement('canvas');paint(c,1000,()=>c.toBlob(b=>dl(URL.createObjectURL(b),'prostoqr.png')))};
+q('#dsvg').onclick=()=>{if(S)dl(URL.createObjectURL(new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n'+build(S,1000,O)],{type:'image/svg+xml'})),'prostoqr_'+ts()+'.svg')};
+q('#dpng').onclick=()=>{if(!S)return;const c=document.createElement('canvas');paint(c,1000,()=>c.toBlob(b=>dl(URL.createObjectURL(b),'prostoqr_'+ts()+'.png')))};
 
 renderFields();applyLang();
 </script>

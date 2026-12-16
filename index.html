@@ -33,7 +33,7 @@ aside{background:var(--panel);border-right:1px solid var(--line);display:flex;fl
 header{padding:14px 16px 8px;display:flex;justify-content:space-between;align-items:baseline}
 h1{margin:0;font-size:20px;display:flex;align-items:center;gap:8px}h1 img{flex:none}#cnt{color:var(--mut);font-size:13px}
 nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--line)}
-nav button{flex:1;padding:9px 4px;border:0;background:none;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
+nav a{text-align:center;text-decoration:none}nav button,nav a{flex:1;padding:9px 4px;border:0;background:none;font:inherit;cursor:pointer;color:var(--mut);border-bottom:2px solid transparent}
 nav button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
 #panes{flex:1;overflow:auto;padding:14px 16px}
 .pane{display:none;grid-template-columns:1fr 1fr;gap:10px}.pane.on{display:grid}
@@ -63,7 +63,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
  body.pv main{display:flex;order:-1}body.pv aside{flex:0 0 auto}body.pv nav,body.pv #panes{display:none}
  #stage{padding:6px}#bar{flex-wrap:wrap;gap:6px;padding:6px 8px}#bar span{min-width:0;flex:1}#bar select{margin-left:0}
  input:not([type=checkbox]),select,textarea,.sm{min-height:40px;font-size:16px}
- header{padding:8px 12px 4px;gap:8px}#panes{padding:10px 12px}nav button{white-space:nowrap;padding:8px 12px}
+ header{padding:8px 12px 4px;gap:8px}#panes{padding:10px 12px}nav button,nav a{white-space:nowrap;padding:8px 12px}
  footer{padding:8px 12px}#pdf{padding:12px}
 }
 #symDlg{width:min(560px,94vw);height:80vh;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}#symDlg[open]{display:flex;flex-direction:column;gap:8px}#symDlg::backdrop{background:rgba(0,0,0,.5)}#symDlg .on{border-color:var(--acc);color:var(--acc);font-weight:600}
@@ -73,7 +73,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 <aside>
 <dialog id="dlg"><p id="dlgT"></p><div><button type="button" class="sm" id="dlgN"></button><button type="button" class="sm rst" id="dlgY"></button></div></dialog>
 <header><h1><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%20width%3D%22100%22%20height%3D%22100%22%3E%3Crect%20x%3D%2236%22%20y%3D%2236%22%20width%3D%2228%22%20height%3D%2228%22%20fill%3D%22%230d0d0d%22%2F%3E%3Cpolygon%20points%3D%2210%2C10%2040%2C10%2034%2C22%2022%2C22%2022%2C34%2010%2C40%22%20fill%3D%22%2363be40%22%2F%3E%3Cpolygon%20points%3D%2290%2C10%2060%2C10%2066%2C22%2078%2C22%2078%2C34%2090%2C40%22%20fill%3D%22%2363be40%22%2F%3E%3Cpolygon%20points%3D%2210%2C90%2040%2C90%2034%2C78%2022%2C78%2022%2C66%2010%2C60%22%20fill%3D%22%2363be40%22%2F%3E%3Cpolygon%20points%3D%2290%2C90%2060%2C90%2066%2C78%2078%2C78%2078%2C66%2090%2C60%22%20fill%3D%22%2363be40%22%2F%3E%3C%2Fsvg%3E" alt="" width="24" height="24"><span class="tt">QR2A4</span></h1><span id="cnt"></span><button class="sm" id="vw"><span class="a">Перегляд</span><span class="b">Налаштування</span></button></header>
-<nav id="tabs"><button data-t="d" class="on">Дані</button><button data-t="g">Сітка та пресети</button><button data-t="p">Друк і калібрування</button><button data-t="a">Про сайт</button></nav>
+<nav id="tabs"><button data-t="d" class="on">Дані</button><button data-t="g">Сітка та пресети</button><button data-t="p">Друк і калібрування</button><button data-t="a">Про сайт</button><a href="/prostoQR.html">Згенерувати QR</a></nav>
 <div id="panes"></div>
 <footer>
 <button id="pdf"><i></i><b>Завантажити PDF</b></button>
@@ -1630,7 +1630,7 @@ const qc={};
 function qrRuns(t){ // горизонтальні серії темних модулів для QR / Micro QR / Data Matrix
  const key=S.codeType+S.ecc+S.mqrEcc+'|'+t;if(key in qc)return qc[key];
  let r=null;try{let n,dk;
-  if(S.codeType==='qr'||isQI()){const q=new QRLIB.QRCode(-1,QRLIB.LV[S.ecc]);q.addData(String.fromCharCode(...new TextEncoder().encode(t)));q.make();n=q.getModuleCount();dk=(y,x)=>q.isDark(y,x)}
+  if(S.codeType==='qr'||isQI()){const q=new QRLIB.QRCode(-1,QRLIB.LV[S.codeType==='qrsym'?'H':S.ecc]);q.addData(String.fromCharCode(...new TextEncoder().encode(t)));q.make();n=q.getModuleCount();dk=(y,x)=>q.isDark(y,x)}
   else{const m=ENC[S.codeType](t,S.mqrEcc).matrix;n=m.length;dk=(y,x)=>m[y][x]}
   const runs=[];for(let y=0;y<n;y++){for(let x=0;x<n;){if(!dk(y,x)){x++;continue}let e=x;while(e<n&&dk(y,e))e++;runs.push([y,x,e-x]);x=e}}
   r={n,runs}}catch(e){}
@@ -1689,7 +1689,7 @@ async function symGrid(){
  try{if(f==='s'){if(!LISTS.s)g.innerHTML='';await symNoto()}else if(!LISTS[f]){g.innerHTML='';const j=await symList(SRC[f]);LISTS[f]=f==='e'?Object.values(j).flatMap(x=>x.emojis||x).map(x=>[x.emoji,x.name]):Object.keys(j).map(n=>[n,n])}}catch(e){if(f===symTab){g.innerHTML='';note(t(SYMERR)+' List: '+(f==='s'?'api.fontsource.org, cdn.jsdelivr.net':'cdn.jsdelivr.net, unpkg.com'))}return}
  if(f!==symTab)return;const q=$('#symQ').value.trim().toLowerCase().replace(/_/g,' ');
  g.innerHTML=LISTS[f].filter(([c,n])=>!q||c===q||n.replace(/_/g,' ').includes(q)).map(([c,n])=>symBtnHtml(f,c,n)).join('')}
-const IMG_MAX=1600,isImg=()=>S.codeType==='img',isQI=()=>S.codeType==='qrimg'||S.codeType==='qrsym',logoK=()=>Math.min(35,Math.max(5,+S.logoPct||22))/100;
+const IMG_MAX=1600,isImg=()=>S.codeType==='img',isQI=()=>S.codeType==='qrimg'||S.codeType==='qrsym',logoK=()=>Math.min(35,Math.max(5,S.codeType==='qrsym'?22:+S.logoPct||22))/100;
 function imgBox(c,sd){const s=sd||c.q.s,a=IMG.w/IMG.h;return{dw:a>=1?s:s*a,dh:a>=1?s/a:s,cx:c.q.x+c.q.s/2,cy:c.q.y+c.q.s/2}} // вписати в квадрат коду зі збереженням пропорцій
 const qrPathSvg=c=>`<path fill="${S.qrColor}" d="${qrRects(c).map(([x,y,w,h])=>`M${x.toFixed(3)} ${y.toFixed(3)}h${w.toFixed(3)}v${h.toFixed(3)}h-${w.toFixed(3)}z`).join('')}"/>`;
 function logoSvg(c){const sd=logoSide(c),{dw,dh,cx,cy}=imgBox(c,sd),f=v=>v.toFixed(3);return`<use href="#uimg" transform="${S.rotate?`translate(${f(cx)} ${f(cy)}) rotate(-90) translate(${f(-dw/2)} ${f(-dh/2)})`:`translate(${f(cx-dw/2)} ${f(cy-dh/2)})`} scale(${f(dw)} ${f(dh)})"/>`}
@@ -1797,7 +1797,7 @@ for(const t in FIELDS){
   return`<label${x==='w'||ty==='a'?' class="w"':''}>${l}${inp}</label>`}).join('');
  $('#panes').append(p);
 }
-const vis=()=>{document.querySelectorAll('[data-k=ecc],[data-k=mqrEcc]').forEach(e=>e.closest('label').hidden=e.dataset.k==='ecc'?!/^qr(img|sym)?$/.test(S.codeType):S.codeType!=='mqr');document.querySelectorAll('[data-for]').forEach(e=>e.hidden=!(S.codeType===e.dataset.for||e.dataset.for==='img'&&S.codeType==='qrimg'));{const e=document.querySelector('[data-k=logoPct]');if(e)e.closest('label').hidden=!isQI()}{const e=document.querySelector('[data-k=symColor]');if(e)e.closest('.pal').hidden=S.codeType!=='qrsym'}
+const vis=()=>{document.querySelectorAll('[data-k=ecc],[data-k=mqrEcc]').forEach(e=>e.closest('label').hidden=e.dataset.k==='ecc'?!/^qr(img)?$/.test(S.codeType):S.codeType!=='mqr');document.querySelectorAll('[data-for]').forEach(e=>e.hidden=!(S.codeType===e.dataset.for||e.dataset.for==='img'&&S.codeType==='qrimg'));{const e=document.querySelector('[data-k=logoPct]');if(e)e.closest('label').hidden=S.codeType!=='qrimg'}{const e=document.querySelector('[data-k=symColor]');if(e)e.closest('.pal').hidden=S.codeType!=='qrsym'}
  ['quiet','qrFmt'].forEach(k=>{const e=document.querySelector(`[data-k=${k}]`);if(e)e.closest('label').hidden=S.codeType==='img'});
  const gv={guideArea:t=>t!=='blocks'&&t!=='off',gFlip:t=>t==='spiral'||t==='triangles',gDiv:t=>t==='diag',gSq:t=>t==='spiral'};
  Object.keys(gv).forEach(k=>{const e=document.querySelector(`[data-k=${k}]`);if(e)e.closest('label').hidden=!gv[k](S.guideType)});
@@ -1989,7 +1989,7 @@ $('#symDlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
  if(b.dataset.v){S.symF=b.className;S.sym=b.dataset.v;const T=symTopData(),k=S.symF+':'+S.sym;T[k]=(T[k]||0)+1;localStorage.setItem('qr2a4.sym',JSON.stringify(T));later()}
  $('#symDlg').close()};
 $('#symQ').oninput=symGrid;
-const SYMTR={'QR з емодзі / символом':['QR with emoji / symbol','絵文字・記号入りQR','QR con emoji / símbolo','带表情/符号的二维码','QR mit Emoji / Symbol','QR avec emoji / symbole'],'Обрати символ':['Choose symbol','記号を選択','Elegir símbolo','选择符号','Symbol wählen','Choisir un symbole'],'Колір символа':['Symbol color','記号の色','Color del símbolo','符号颜色','Symbolfarbe','Couleur du symbole'],'Найвживаніші':['Most used','よく使う記号','Más usados','最常用','Meistgenutzt','Les plus utilisés'],'Пошук англійською: heart, car…':['Search: heart, car…','英語で検索: heart, car…','Buscar en inglés: heart, car…','用英语搜索：heart, car…','Auf Englisch suchen: heart, car…','Recherche en anglais : heart, car…'],[SYMERR]:['Could not load. Check your internet connection.','読み込めません。接続を確認してください。','No se pudo cargar. Revisa tu conexión.','加载失败，请检查网络。','Laden fehlgeschlagen. Internet prüfen.','Échec du chargement. Vérifiez la connexion.']};
+const SYMTR={'Згенерувати QR':['Generate QR','QRコードを作成','Generar QR','生成二维码','QR erstellen','Générer un QR'],'QR з емодзі / символом':['QR with emoji / symbol','絵文字・記号入りQR','QR con emoji / símbolo','带表情/符号的二维码','QR mit Emoji / Symbol','QR avec emoji / symbole'],'Обрати символ':['Choose symbol','記号を選択','Elegir símbolo','选择符号','Symbol wählen','Choisir un symbole'],'Колір символа':['Symbol color','記号の色','Color del símbolo','符号颜色','Symbolfarbe','Couleur du symbole'],'Найвживаніші':['Most used','よく使う記号','Más usados','最常用','Meistgenutzt','Les plus utilisés'],'Пошук англійською: heart, car…':['Search: heart, car…','英語で検索: heart, car…','Buscar en inglés: heart, car…','用英语搜索：heart, car…','Auf Englisch suchen: heart, car…','Recherche en anglais : heart, car…'],[SYMERR]:['Could not load. Check your internet connection.','読み込めません。接続を確認してください。','No se pudo cargar. Revisa tu conexión.','加载失败，请检查网络。','Laden fehlgeschlagen. Internet prüfen.','Échec du chargement. Vérifiez la connexion.']};
 for(const[k,[en,...o]]of Object.entries(SYMTR)){EN[k]=en;X[k]=o}
 update();applyLang();loadFont().catch(()=>{});
 // caching: sw.js (next to index.html) caches the page, jsPDF and fonts for fast / offline starts; works only over https

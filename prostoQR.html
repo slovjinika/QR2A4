@@ -169,6 +169,11 @@ footer{text-align:center}footer a{color:var(--pr);font-weight:600;text-decoratio
    <label class="sg"><input type="radio" name="style" value="dt"><span data-i="dt">Dots</span></label>
   </div></div></details>
 
+  <details class="card"><summary data-i="qz">Quiet zone</summary><div class="body">
+   <div class="row" style="margin-top:0"><input class="inp" id="qz" type="number" min="0" max="20" step="1" inputmode="numeric" placeholder="4" style="width:96px;margin:0"><span class="sub" data-i="qzu">modules</span><button type="button" class="btn" id="qza" data-i="auto">Auto</button></div>
+   <div class="note" id="qzn" data-i="qzw" hidden></div>
+  </div></details>
+
   <details class="card" id="eccc"><summary data-i="ecc">Error correction</summary><div class="body"><div class="seg">
    <label class="sg"><input type="radio" name="ecc" value="0"><span>L · 7%</span></label>
    <label class="sg"><input type="radio" name="ecc" value="1" checked><span>M · 15%</span></label>
@@ -202,7 +207,7 @@ footer{text-align:center}footer a{color:var(--pr);font-weight:600;text-decoratio
    <button class="btn" id="fupb" data-i="fUp">Upload font</button><input type="file" id="fup" accept=".ttf,.otf,.woff,.woff2" hidden>
   </div></div></details>
 
-  <details class="card"><summary data-i="logo">Logo</summary><div class="body">
+  <details class="card" id="logoc"><summary data-i="logo">Logo</summary><div class="body">
    <div class="seg">
     <label class="sg"><input type="radio" name="lgm" value="off" checked><span data-i="lOff">None</span></label>
     <label class="sg"><input type="radio" name="lgm" value="badge"><span data-i="lBadge">Badge</span></label>
@@ -754,6 +759,14 @@ fr:{chg:'Choisir un symbole',fsy:'Symbole dans le texte',fiL:'Gauche',fiR:'Droit
 for(const l in X3)Object.assign(L[l],X3[l]);
 const X4={en:{dsy:'Frame decoration symbol',dflt:'Default'},uk:{dsy:'Символ декору рамки',dflt:'За замовчуванням'},ja:{dsy:'フレーム装飾のシンボル',dflt:'既定'},es:{dsy:'Símbolo decorativo del marco',dflt:'Predeterminado'},zh:{dsy:'边框装饰符号',dflt:'默认'},de:{dsy:'Dekorsymbol des Rahmens',dflt:'Standard'},fr:{dsy:'Symbole décoratif du cadre',dflt:'Par défaut'}};
 for(const l in X4)Object.assign(L[l],X4[l]);
+const X5={en:{qz:'Quiet zone',qzu:'modules',qzw:'Below the standard minimum (QR 4, Data Matrix 1 module). Some scanners may fail to read the code.'},
+uk:{qz:'Тиха зона',qzu:'модулів',qzw:'Менше за мінімум стандарту (QR — 4, Data Matrix — 1 модуль). Деякі сканери можуть не прочитати код.'},
+ja:{qz:'クワイエットゾーン',qzu:'モジュール',qzw:'規格の最小値（QR 4、Data Matrix 1 モジュール）を下回っています。一部のスキャナーで読み取れない場合があります。'},
+es:{qz:'Zona de silencio',qzu:'módulos',qzw:'Por debajo del mínimo del estándar (QR 4, Data Matrix 1 módulo). Algunos lectores podrían no leer el código.'},
+zh:{qz:'静区',qzu:'模块',qzw:'低于标准最小值（QR 为 4，Data Matrix 为 1 个模块），部分扫描器可能无法识别。'},
+de:{qz:'Ruhezone',qzu:'Module',qzw:'Unter dem Mindestwert der Norm (QR 4, Data Matrix 1 Modul). Manche Scanner lesen den Code eventuell nicht.'},
+fr:{qz:'Zone de silence',qzu:'modules',qzw:'Inférieure au minimum de la norme (QR 4, Data Matrix 1 module). Certains lecteurs pourraient échouer.'}};
+for(const l in X5)Object.assign(L[l],X5[l]);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const THS=['auto','light','dracula','tritan','hcl','hcd'],THK=['thAuto','thLight','thDra','thTri','thHcl','thHcd'];
 let lang=ls.get('pq-lang');if(!L[lang])lang=L[navigator.language.slice(0,2).toLowerCase()]?navigator.language.slice(0,2).toLowerCase():'en';
@@ -947,7 +960,7 @@ function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null,dd=null){
   post=tt(W/2,(p+s+o+8+H)/2,W-60,fc);break}
  case 14:{const b=84+ex;W=s+2*p+b;H=s+2*p;x=p+b;y=p;
   pre=R(0,0,W,H,26,`fill="${fc}"`)+R(x,y,s,s,14,`fill="${bg}"`);post=tt((p+b)/2,H/2,H-60,lt,40,-90);break}
- case 15:{const r=Math.min(56,(1.414*qu-4)/.576),o=r*.3,cx=p+s+o,cl=n==1?lines[0].split(' ').filter(Boolean):lines;W=H=cx+r+8;x=y=p;
+ case 15:{const r=Math.max(18,Math.min(56,(1.414*qu-4)/.576)),o=r*.3,cx=p+s+o,cl=n==1?lines[0].split(' ').filter(Boolean):lines;W=H=cx+r+8;x=y=p;
   pre=bgr()+R(x,y,s,s,16,`fill="${bg}" stroke="${fc}" stroke-width="8"`);
   post=`<circle cx="${cx}" cy="${cx}" r="${r}" fill="${fc}" stroke="${bg}" stroke-width="6"/>`+tt(cx,cx,r*1.45,lt,r*.5,0,cl);break}
 
@@ -1066,9 +1079,10 @@ async function gf(k,url){try{let c=await(await fetch(url)).text();
 /* ===== UI ===== */
 let S=null,O={},tk=0,prevE=null,lgImg=null,lgG='home',cf='',lastSig='',bt=0,raf=0;
 const sched=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(upd)};
-function enc(d,e,minV){
- if(q('input[name=fmt]:checked').value=='dm')return makeDM(d);
- const r=makeQR(d,e,minV);if(r){r.qz=4;r.fin=(x,y)=>(x<7&&y<7)||(x>=r.n-7&&y<7)||(x<7&&y>=r.n-7)}return r}
+const QZ=()=>{const v=parseInt(q('#qz').value);return isNaN(v)?null:Math.max(0,Math.min(20,v))};
+function enc(d,e,minV){const z=QZ();
+ if(q('input[name=fmt]:checked').value=='dm'){const r=makeDM(d);if(r&&z!==null)r.qz=z;return r}
+ const r=makeQR(d,e,minV);if(r){r.qz=z===null?4:z;r.fin=(x,y)=>(x<7&&y<7)||(x>=r.n-7&&y<7)||(x<7&&y>=r.n-7)}return r}
 function FT(){let l=q('#ftext').value.split('\n').map(t=>t.trim()).filter(Boolean).slice(0,4);if(!l.length)l=[T('cta')];
  const v=parseFloat(q('#flh').value),w=parseFloat(q('#fls').value);
  return{lines:l,gap:(isNaN(v)?2:Math.max(0,Math.min(40,v)))*1.333,ls:(isNaN(w)?2:Math.max(0,Math.min(20,w)))*1.333}}
@@ -1083,7 +1097,7 @@ function burn(){const d=Date.now()-burnT;
  burnT=Date.now();const s=q('#stage');s.classList.remove('burn');void s.offsetWidth;s.classList.add('burn');setTimeout(()=>s.classList.remove('burn'),1050)}
 function upd(){
  chk();
- const dm=q('input[name=fmt]:checked').value=='dm',o=opts(),useL=o.lm!='off'&&!dm;q('#eccc').hidden=dm;if(phF!==dm)setPh(dm);
+ const dm=q('input[name=fmt]:checked').value=='dm',o=opts(),useL=o.lm!='off'&&!dm;q('#eccc').hidden=dm;q('#logoc').hidden=dm;if(phF!==dm)setPh(dm);{const z=QZ();q('#qz').placeholder=dm?2:4;q('#qzn').hidden=!(z!==null&&z<(dm?1:4))}
  q('#fopts').hidden=!o.fr;q('#fsr').hidden=!o.fr||o.fip=='none';q('#dcr').hidden=!DECO.includes(o.fr);q('#pb').hidden=o.lm!='sym';q('#pi').hidden=o.lm!='img';
  qa('input[name=ecc]').forEach(r=>r.disabled=useL||dm);
  if(useL){if(prevE===null)prevE=q('input[name=ecc]:checked').value;q('input[name=ecc][value="3"]').checked=true}
@@ -1173,7 +1187,7 @@ q('#tabs').innerHTML=TY.map(t=>`<button class="tab" data-t="${t}" data-i="t_${t}
 q('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){cur=b.dataset.t;renderFields()}};
 q('#fields').addEventListener('input',e=>{const k=e.target.dataset.k;if(k)V[cur][k]=e.target.value});
 document.addEventListener('input',e=>{const t=e.target;if(t.id=='sc')SY[tg].c=t.value;if(t.id=='gs')gFilter();if(t.name=='sf'){SY[tg].sf=t.value;SY[tg].g=t.value=='ms'?DM[tg]:'⭐';grid()}if(t.name=='lgm'||t.name=='fip'||t.name=='frame')symPrev();sched()});
-q('#gr').onclick=q('#tp').onclick=pick;q('#gw').onscroll=e=>{const w=e.target;if(w.scrollTop+w.clientHeight>w.scrollHeight-200&&gN<gView.length)gMore()};q('#sca').onclick=()=>{SY[tg].c=null;q('#sc').value=autoC(tg);upd()};q('#lsb').onclick=()=>openPicker('logo');q('#fsb').onclick=()=>openPicker('frame');q('#dsb').onclick=()=>openPicker('deco');q('#dsr').onclick=()=>{SY.deco.on=false;symPrev();upd()};q('#pdx').onclick=()=>q('#pd').close();q('#pd').onclose=()=>{symPrev();upd()};
+q('#gr').onclick=q('#tp').onclick=pick;q('#gw').onscroll=e=>{const w=e.target;if(w.scrollTop+w.clientHeight>w.scrollHeight-200&&gN<gView.length)gMore()};q('#sca').onclick=()=>{SY[tg].c=null;q('#sc').value=autoC(tg);upd()};q('#lsb').onclick=()=>openPicker('logo');q('#fsb').onclick=()=>openPicker('frame');q('#dsb').onclick=()=>openPicker('deco');q('#dsr').onclick=()=>{SY.deco.on=false;symPrev();upd()};q('#pdx').onclick=()=>q('#pd').close();q('#qza').onclick=()=>{q('#qz').value='';upd()};q('#pd').onclose=()=>{symPrev();upd()};
 q('#stage').onclick=()=>{if(!S)return;burnT=0;burn();if(matchMedia('(max-width:900px)').matches)q('.right .card').classList.toggle('big')};
 q('#abt').onclick=()=>q('#ab').showModal();q('#abx').onclick=()=>q('#ab').close();
 q('#sl').onchange=e=>{lang=e.target.value;ls.set('pq-lang',lang);applyLang()};

@@ -1,8 +1,9 @@
-![image](img/105x99-gen-qrcode-216.jpg)
-![image](img/Screenshot_2026-12-10-11-40-48-73_40deb401b9ffe8e1df2f1cc5ba480b12.jpg)
+![A4 QR Sticker Sheet Generator](img/105x99-gen-qrcode-216.jpg)
+![QR2A4](img/Screenshot_2026-12-10-11-40-48-73_40deb401b9ffe8e1df2f1cc5ba480b12.jpg)
+![Generator QR](Screenshot_2026-12-17-11-56-45-66_40deb401b9ffe8e1df2f1cc5ba480b12.jpg)
 Генеруйте стікери для інвентаризації, використовуючи самоклейний папір для ТТН (А4, 105х99 мм)
 
-# QR2A4 — Offline A4 Barcode & QR Sticker Sheet Generator
+# QR2A4 — Offline A4 Datamatrix & QR Sticker Sheet Generator
 
 **QR2A4** is a lightweight, offline-capable web application for generating print-ready PDF sheets of **QR, Micro QR, and Data Matrix** stickers formatted for standard A4 paper.
 

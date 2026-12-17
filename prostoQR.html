@@ -1155,7 +1155,7 @@ function applyLang(){
  upd()}
 
 /* palette swatches next to the color pickers */
-const PAL=['#000000','#ffffff','#e4002b','#f26522','#ffd100','#009a44','#005eb8','#6d2077','#7a4a2b','#8c8f94','#00a3e0','#ec008c'];
+const PAL=['#000000','#ffffff','#e4002b','#f26522','#ffd100','#009a44','#005eb8','#6d2077','#7a4a2b','#4d4d4d','#8c8f94','#00a3e0','#ec008c'];
 qa('.sw').forEach(d=>{d.innerHTML=PAL.map(c=>`<button type="button" class="c" style="background:${c}" data-c="${c}" aria-label="${c}"></button>`).join('');
  d.onclick=e=>{const c=e.target.dataset.c;if(c){const i=q('#'+d.dataset.f);i.value=c;i.dispatchEvent(new Event('input',{bubbles:true}))}}});
 /* frame thumbnails */

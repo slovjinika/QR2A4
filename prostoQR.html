@@ -159,6 +159,10 @@ footer{text-align:center}footer a{color:var(--pr);font-weight:600;text-decoratio
   <details class="card" open><summary data-i="colors">Colors</summary><div class="body">
    <div class="pk"><label class="col"><input type="color" id="fg" value="#111827"><span data-i="fg">Modules</span></label><div class="sw" data-f="fg"></div></div>
    <div class="pk"><label class="col"><input type="color" id="bg" value="#ffffff"><span data-i="bg">Background</span></label><div class="sw" data-f="bg"></div></div>
+   <div id="eyr">
+    <div class="pk"><div class="row" style="margin-top:0"><label class="col"><input type="color" id="eo" value="#6cc24a"><span data-i="eyo">Outer eye color</span></label><button type="button" class="btn" id="eoa" data-i="auto">Auto</button></div><div class="sw" data-f="eo"></div></div>
+    <div class="pk"><div class="row" style="margin-top:0"><label class="col"><input type="color" id="ei" value="#000000"><span data-i="eyi">Inner eye color</span></label><button type="button" class="btn" id="eia" data-i="auto">Auto</button></div><div class="sw" data-f="ei"></div></div>
+   </div>
    <div class="ct" id="ct"></div>
   </div></details>
 
@@ -766,6 +770,8 @@ zh:{qz:'静区',qzu:'模块',qzw:'低于标准最小值（QR 为 4，Data Matrix
 de:{qz:'Ruhezone',qzu:'Module',qzw:'Unter dem Mindestwert der Norm (QR 4, Data Matrix 1 Modul). Manche Scanner lesen den Code eventuell nicht.'},
 fr:{qz:'Zone de silence',qzu:'modules',qzw:'Inférieure au minimum de la norme (QR 4, Data Matrix 1 module). Certains lecteurs pourraient échouer.'}};
 for(const l in X5)Object.assign(L[l],X5[l]);
+const X6={en:{eyo:'Outer eye color',eyi:'Inner eye color'},uk:{eyo:'Колір зовнішнього «ока»',eyi:'Колір внутрішнього «ока»'},ja:{eyo:'外側の目の色',eyi:'内側の目の色'},es:{eyo:'Color del ojo exterior',eyi:'Color del ojo interior'},zh:{eyo:'外眼颜色',eyi:'内眼颜色'},de:{eyo:'Farbe des äußeren Auges',eyi:'Farbe des inneren Auges'},fr:{eyo:"Couleur de l'œil extérieur",eyi:"Couleur de l'œil intérieur"}};
+for(const l in X6)Object.assign(L[l],X6[l]);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const THS=['auto','light','dracula','tritan','hcl','hcd'],THK=['thAuto','thLight','thDra','thTri','thHcl','thHcd'];
 let lang=ls.get('pq-lang');if(!L[lang])lang=L[navigator.language.slice(0,2).toLowerCase()]?navigator.language.slice(0,2).toLowerCase():'en';
@@ -1021,15 +1027,17 @@ function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null,dd=null){
 function build(qr,px,o){
  const{n,m,fin}=qr,u=10,qz=Math.max(qr.qz,Math.ceil(FQ(o.fr,o.lines.length,o.gap)/u)),side=(n+2*qz)*u,f=frame(o.fr,side,o.fc,o.bg,o.lines,o.gap,o.ff,qz*u,o.ls||0,o.fi,o.dd),
  ox=f.x+qz*u,oy=f.y+qz*u,cx=f.x+side/2,cy=f.y+side/2,lg=o.lm!='off'&&!qr.dm,pl=lg?n*u*.25:0;
- let d='',e='';
+ const G={m:['',''],o:['',''],i:['','']};
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   if(!m[y][x])continue;const X=ox+x*u,Y=oy+y*u;
   if(lg&&Math.abs(X+u/2-cx)<pl/2&&Math.abs(Y+u/2-cy)<pl/2)continue;
-  const fi=fin(x,y);
-  if(o.st=='sq')d+=`M${X} ${Y}h${u}v${u}h-${u}z`;
-  else if(o.st=='rd'||fi)e+=`<rect x="${X}" y="${Y}" width="${u}" height="${u}" rx="${fi&&o.st=='dt'?2.5:3.6}"/>`;
-  else e+=`<circle cx="${X+u/2}" cy="${Y+u/2}" r="${u*.46}"/>`}
- let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${Math.round(px*f.H/f.W)}" viewBox="0 0 ${f.W} ${f.H}">${o.css?`<defs><style>${o.css}</style></defs>`:''}${f.pre}<g fill="${o.fg}">${d?`<path d="${d}"/>`:''}${e}</g>`;
+  const fi=fin(x,y),k=fi&&!qr.dm?(Math.max(Math.abs((x<7?x:x-n+7)-3),Math.abs((y<7?y:y-n+7)-3))==3?'o':'i'):'m';
+  if(o.st=='sq')G[k][0]+=`M${X} ${Y}h${u}v${u}h-${u}z`;
+  else if(o.st=='rd'||fi)G[k][1]+=`<rect x="${X}" y="${Y}" width="${u}" height="${u}" rx="${fi&&o.st=='dt'?2.5:3.6}"/>`;
+  else G[k][1]+=`<circle cx="${X+u/2}" cy="${Y+u/2}" r="${u*.46}"/>`}
+ const col={m:o.fg,o:o.eo||o.fg,i:o.ei||o.fg},
+ gs=['m','o','i'].map(k=>G[k][0]||G[k][1]?`<g fill="${col[k]}">${G[k][0]?`<path d="${G[k][0]}"/>`:''}${G[k][1]}</g>`:'').join('');
+ let s=`<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${Math.round(px*f.H/f.W)}" viewBox="0 0 ${f.W} ${f.H}">${o.css?`<defs><style>${o.css}</style></defs>`:''}${f.pre}${gs}`;
  if(lg){const g=pl-u*1.4,tx=(sz,yy,t)=>`<text x="${cx}" y="${(yy+sz*.36).toFixed(1)}" text-anchor="middle" font-family="${o.ff}" font-weight="700" font-size="${sz}" fill="${o.bg}">${t}</text>`;
   s+=R(cx-pl/2,cy-pl/2,pl,pl,u*1.2,`fill="${o.bg}"`);
   if(o.lm=='img'&&o.img)s+=`<image href="${o.img}" x="${cx-g/2}" y="${cy-g/2}" width="${g}" height="${g}" preserveAspectRatio="xMidYMid meet"/>`;
@@ -1072,8 +1080,11 @@ function FT(){let l=q('#ftext').value.split('\n').map(t=>t.trim()).filter(Boolea
  const v=parseFloat(q('#flh').value),w=parseFloat(q('#fls').value);
  return{lines:l,gap:(isNaN(v)?2:Math.max(0,Math.min(40,v)))*1.333,ls:(isNaN(w)?2:Math.max(0,Math.min(20,w)))*1.333}}
 function opts(){const g=n=>q(`input[name=${n}]:checked`).value,fk=q('#fnt').value,l=SY.logo;
- return{fg:q('#fg').value,bg:q('#bg').value,fc:q('#fc').value,st:g('style'),fr:+g('frame'),...FT(),fk,ff:FD[fk][0],lm:g('lgm'),sf:l.sf,gl:l.g,img:lgImg,sc:l.c,fip:g('fip'),fy:SY.frame,dc:SY.deco}}
-function chk(){const a=lum(q('#fg').value),b=lum(q('#bg').value),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05),bad=r<3,inv=!bad&&a>b,el=q('#ct');
+ return{fg:q('#fg').value,bg:q('#bg').value,fc:q('#fc').value,st:g('style'),fr:+g('frame'),...FT(),fk,ff:FD[fk][0],lm:g('lgm'),sf:l.sf,gl:l.g,img:lgImg,sc:l.c,fip:g('fip'),fy:SY.frame,dc:SY.deco,eo:eyA.o?'':q('#eo').value,ei:eyA.i?'':q('#ei').value}}
+const eyA={o:false,i:false};
+function chk(){const b=lum(q('#bg').value),dm=q('input[name=fmt]:checked').value=='dm',cs=[q('#fg').value];
+ if(!dm){if(!eyA.o)cs.push(q('#eo').value);if(!eyA.i)cs.push(q('#ei').value)}
+ const r=Math.min(...cs.map(c=>{const a=lum(c);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)})),bad=r<3,inv=!bad&&lum(q('#fg').value)>b,el=q('#ct');
  el.className='ct '+(bad?'bad':inv?'warn':'ok');el.textContent=T(bad?'cLow':inv?'cInv':'cOk',{r:r.toFixed(1)})}
 let burnT=0,burnW=0,bwant=0;
 /* laser engraving: a red line sweeps top to bottom and reveals the code; never blocked by reduced-motion, throttled to once per second */
@@ -1082,7 +1093,7 @@ function burn(){const d=Date.now()-burnT;
  burnT=Date.now();const s=q('#stage');s.classList.remove('burn');void s.offsetWidth;s.classList.add('burn');setTimeout(()=>s.classList.remove('burn'),1050)}
 function upd(){
  chk();
- const dm=q('input[name=fmt]:checked').value=='dm',o=opts(),useL=o.lm!='off'&&!dm;q('#eccc').hidden=dm;q('#logoc').hidden=dm;if(phF!==dm)setPh(dm);{const z=QZ();q('#qz').placeholder=dm?2:4;q('#qzn').hidden=!(z!==null&&z<(dm?1:4))}
+ const dm=q('input[name=fmt]:checked').value=='dm',o=opts(),useL=o.lm!='off'&&!dm;q('#eccc').hidden=dm;q('#logoc').hidden=dm;q('#eyr').hidden=dm;if(eyA.o)q('#eo').value=q('#fg').value;if(eyA.i)q('#ei').value=q('#fg').value;if(phF!==dm)setPh(dm);{const z=QZ();q('#qz').placeholder=dm?2:4;q('#qzn').hidden=!(z!==null&&z<(dm?1:4))}
  q('#fopts').hidden=!o.fr;q('#fsr').hidden=!o.fr||o.fip=='none';q('#dcr').hidden=!DECO.includes(o.fr);q('#pb').hidden=o.lm!='sym';q('#pi').hidden=o.lm!='img';
  qa('input[name=ecc]').forEach(r=>r.disabled=useL||dm);
  if(useL){if(prevE===null)prevE=q('input[name=ecc]:checked').value;q('input[name=ecc][value="3"]').checked=true}
@@ -1170,8 +1181,8 @@ function setPh(dm){phF=dm;const r=dm?makeDM('ProstoQR'):makeQR('ProstoQR',1,1);
 q('#tabs').innerHTML=TY.map(t=>`<button class="tab" data-t="${t}" data-i="t_${t}"></button>`).join('');
 q('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){cur=b.dataset.t;renderFields()}};
 q('#fields').addEventListener('input',e=>{const k=e.target.dataset.k;if(k)V[cur][k]=e.target.value});
-document.addEventListener('input',e=>{const t=e.target;if(t.id=='sc')SY[tg].c=t.value;if(t.id=='gs')gFilter();if(t.name=='sf'){SY[tg].sf=t.value;SY[tg].g=t.value=='ms'?DM[tg]:'⭐';grid()}if(t.name=='lgm'||t.name=='fip'||t.name=='frame')symPrev();sched()});
-q('#gr').onclick=q('#tp').onclick=pick;q('#gw').onscroll=e=>{const w=e.target;if(w.scrollTop+w.clientHeight>w.scrollHeight-200&&gN<gView.length)gMore()};q('#sca').onclick=()=>{SY[tg].c=null;q('#sc').value=autoC(tg);upd()};q('#lsb').onclick=()=>openPicker('logo');q('#fsb').onclick=()=>openPicker('frame');q('#dsb').onclick=()=>openPicker('deco');q('#dsr').onclick=()=>{SY.deco.on=false;symPrev();upd()};q('#pdx').onclick=()=>q('#pd').close();q('#qza').onclick=()=>{q('#qz').value='';upd()};q('#pd').onclose=()=>{symPrev();upd()};
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='eo')eyA.o=false;if(t.id=='ei')eyA.i=false;if(t.id=='sc')SY[tg].c=t.value;if(t.id=='gs')gFilter();if(t.name=='sf'){SY[tg].sf=t.value;SY[tg].g=t.value=='ms'?DM[tg]:'⭐';grid()}if(t.name=='lgm'||t.name=='fip'||t.name=='frame')symPrev();sched()});
+q('#gr').onclick=q('#tp').onclick=pick;q('#gw').onscroll=e=>{const w=e.target;if(w.scrollTop+w.clientHeight>w.scrollHeight-200&&gN<gView.length)gMore()};q('#sca').onclick=()=>{SY[tg].c=null;q('#sc').value=autoC(tg);upd()};q('#lsb').onclick=()=>openPicker('logo');q('#fsb').onclick=()=>openPicker('frame');q('#dsb').onclick=()=>openPicker('deco');q('#dsr').onclick=()=>{SY.deco.on=false;symPrev();upd()};q('#pdx').onclick=()=>q('#pd').close();q('#qza').onclick=()=>{q('#qz').value='';upd()};q('#eoa').onclick=()=>{eyA.o=true;upd()};q('#eia').onclick=()=>{eyA.i=true;upd()};q('#pd').onclose=()=>{symPrev();upd()};
 q('#stage').onclick=()=>{if(!S)return;burnT=0;burn();if(matchMedia('(max-width:900px)').matches)q('.right .card').classList.toggle('big')};
 q('#abt').onclick=()=>q('#ab').showModal();q('#abx').onclick=()=>q('#ab').close();
 q('#sl').onchange=e=>{lang=e.target.value;ls.set('pq-lang',lang);applyLang()};
@@ -1189,6 +1200,8 @@ q('#dsvg').onclick=()=>{if(S)dl(URL.createObjectURL(new Blob(['<?xml version="1.
 q('#dpng').onclick=()=>{if(!S)return;const c=document.createElement('canvas');paint(c,1000,()=>c.toBlob(b=>dl(URL.createObjectURL(b),'prostoqr_'+ts()+'.png')))};
 
 renderFields();applyLang();
+/* offline caching: sw2.js, scope limited to this page so it cannot clash with other service workers on the site */
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw2.js',{scope:location.pathname.replace(/\.html$/,'')}).catch(()=>{}));
 </script>
 </body>
 </html>

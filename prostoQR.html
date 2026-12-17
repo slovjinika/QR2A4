@@ -135,7 +135,6 @@ summary:hover{color:var(--pr)}
 }
 @media(max-width:420px){.right .card{grid-template-columns:104px 1fr}.right .stage{width:104px}}
 .frs{display:flex;width:100%;max-height:340px;overflow-y:auto}
-.fh{flex:0 0 100%;font-size:15px;padding:6px 4px 0;line-height:1}
 .gp{display:inline-block;font-size:22px;line-height:1;min-width:22px;text-align:center}.gp:not(.ld){color:transparent}
 #pd .gw{max-height:min(46vh,380px)}
 footer{text-align:center}footer a{color:var(--pr);font-weight:600;text-decoration:none}footer a:hover{text-decoration:underline}
@@ -917,6 +916,8 @@ const R=(a,b,w,h,r,t)=>`<rect x="${a}" y="${b}" width="${w}" height="${h}" rx="$
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 const lum=h=>{const c=[1,3,5].map(i=>{const v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 /* 0 = none, 1..15 = frame styles; returns canvas size, QR position and svg drawn before/after the code */
+/* frames whose decoration overlaps the code area (pills, label, heart badge) need a minimum quiet zone, in units, so they never cover modules (Data Matrix defaults to only 2 modules) */
+const FQ=(i,n,gap)=>i==3||i==4?(58+(n-1)*(34+gap))/2+4:i==24?(62+(n-1)*(34+gap))/2+4:i==12?(32*n+(n-1)*gap+16)/2+4:i==31?38:0;
 function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null,dd=null){
  const lt=lum(fc)>.45?'#111':'#fff',n=lines.length,sk=`stroke="${fc}" fill="none"`,ex=(n-1)*(40+gap),
  gl=(cx,cy,fz,col)=>`<text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-family="${dd.fam}" font-weight="400" font-size="${fz.toFixed(1)}" fill="${dd.c||col}">${esc(dd.g)}</text>`,
@@ -958,8 +959,6 @@ function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null,dd=null){
  case 13:{const o=16,b=70+ex;W=s+2*p+o;x=y=p;H=p+s+o+8+b;
   pre=bgr()+R(x+o,y+o,s,s,16,`fill="${fc}" fill-opacity=".35"`)+R(x,y,s,s,16,`fill="${bg}" stroke="${fc}" stroke-width="6"`);
   post=tt(W/2,(p+s+o+8+H)/2,W-60,fc);break}
- case 14:{const b=84+ex;W=s+2*p+b;H=s+2*p;x=p+b;y=p;
-  pre=R(0,0,W,H,26,`fill="${fc}"`)+R(x,y,s,s,14,`fill="${bg}"`);post=tt((p+b)/2,H/2,H-60,lt,40,-90);break}
  case 15:{const r=Math.max(18,Math.min(56,(1.414*qu-4)/.576)),o=r*.3,cx=p+s+o,cl=n==1?lines[0].split(' ').filter(Boolean):lines;W=H=cx+r+8;x=y=p;
   pre=bgr()+R(x,y,s,s,16,`fill="${bg}" stroke="${fc}" stroke-width="8"`);
   post=`<circle cx="${cx}" cy="${cx}" r="${r}" fill="${fc}" stroke="${bg}" stroke-width="6"/>`+tt(cx,cx,r*1.45,lt,r*.5,0,cl);break}
@@ -967,10 +966,6 @@ function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null,dd=null){
  /* 16-20 parcels */
  case 16:{const b=70+ex;W=s+2*p;H=44+s+p+b;x=p;y=44;
   pre=R(0,0,W,H,12,`fill="${fc}"`)+R(0,10,W,24,0,`fill="${lt}" fill-opacity=".28"`)+R(x,y,s,s,10,`fill="${bg}"`);post=tt(W/2,(y+s+H)/2,W-60,lt);break}
- case 18:{const b=84+ex;W=s+2*p;H=W+b;x=y=p;const cy=(p+s+H)/2,ar=a=>dd?gl(a,cy,44,lt):`<path d="M${a} ${cy+16}V${cy-16}M${a-10} ${cy-6}L${a} ${cy-16}L${a+10} ${cy-6}" stroke="${lt}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  pre=R(0,0,W,H,14,`fill="${fc}"`)+R(x,y,s,s,8,`fill="${bg}"`)+ar(p+24)+ar(W-p-24);post=tt(W/2,cy,W-150,lt);break}
- case 19:{p=28;const b=70+ex;W=s+2*p;x=p;y=60;H=y+s+16+b;
-  pre=bgr()+R(12,48,W-24,H-48,12,`fill="${fc}"`)+R(0,0,W,42,10,`fill="${fc}"`)+R(x,y,s,s,10,`fill="${bg}"`);post=tt(W/2,(y+s+16+H)/2,W-70,lt);break}
  case 20:{const c=40,b=70+ex,t=64;W=s+2*p;x=p;y=t;H=t+s+p+b;
   pre=`<path d="M${c} 0H${W-c}L${W} ${c}V${H-20}Q${W} ${H} ${W-20} ${H}H20Q0 ${H} 0 ${H-20}V${c}Z" fill="${fc}"/><circle cx="${W/2}" cy="32" r="12" fill="${bg}"/>`+R(x,y,s,s,10,`fill="${bg}"`);post=tt(W/2,(y+s+H)/2,W-60,lt);break}
  /* 21-25 Wi-Fi */
@@ -1008,9 +1003,6 @@ function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null,dd=null){
   post=`<circle cx="${W/2}" cy="${y}" r="${r}" fill="${fc}" stroke="${bg}" stroke-width="6"/>`+ht(W/2,y+3,r*.55,lt)+tt(W/2,(y+s+H)/2,W-60,fc);break}
  case 32:{const bh=64+ex;W=s+2*p;x=y=p;const by=p+s+14;H=by+bh+p;
   pre=bgr()+R(x,y,s,s,14,`fill="${bg}" stroke="${fc}" stroke-width="5"`)+R(p,by,s,bh,Math.min(32,bh/2),`fill="${fc}"`);post=ht(p+42,by+bh/2+2,17,lt)+tt(W/2+22,by+bh/2,s-110,lt);break}
- case 33:{p=24;const b=70+ex,cr=24;W=s+2*p;x=p;y=p+cr;H=y+s+b;let cn='';
-  for(let k=0;k<5;k++){const cx=x+cr+4+k*(s-2*cr-8)/4;cn+=`<circle cx="${cx}" cy="${y}" r="${cr}" fill="${fc}"/>${dd?gl(cx,y-cr*.5,cr*.95,lt):`<circle cx="${cx}" cy="${y}" r="${cr-7}" fill="none" stroke="${lt}" stroke-opacity=".55" stroke-width="3"/>`}`}
-  pre=bgr()+cn+R(x,y,s,s,14,`fill="${bg}" stroke="${fc}" stroke-width="6"`);post=tt(W/2,(y+s+H)/2,W-60,fc);break}
  case 34:{p=26;const ld=40,b=76+ex;W=s+2*p;x=p;y=ld+p;H=y+s+b;
   pre=bgr()+R(4,ld-2,W-8,H-ld-2,44,`fill="${bg}" stroke="${fc}" stroke-width="8"`)+R(W*.16,2,W*.68,ld,12,`fill="${fc}"`)+ht(W/2,ld/2+3,10,lt)+R(x,y,s,s,12,`fill="${bg}"`);post=tt(W/2,(y+s+H)/2,W-90,fc);break}
  case 35:{p=36;const b=70+ex;W=s+2*p;H=W+b;x=y=p;
@@ -1019,13 +1011,6 @@ function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null,dd=null){
  /* 36-40 donations / charity */
  case 36:{p=24;const ld=54,b=70+ex;W=s+2*p;x=p;y=ld+16;H=y+s+b;
   pre=bgr()+R(12,ld-6,W-24,H-ld+6,16,`fill="${fc}"`)+R(0,0,W,ld,12,`fill="${fc}"`)+R(W/2-64,ld/2-6,128,12,6,`fill="${bg}"`)+R(x,y,s,s,10,`fill="${bg}"`);post=tt(W/2,(y+s+H)/2,W-70,lt);break}
- case 37:{const hb=70+ex;W=s+2*p;x=p;y=hb;H=y+s+p+30;
-  pre=R(0,0,W,H,26,`fill="${fc}"`)+R(x,y,s,s,14,`fill="${bg}"`);post=ht(p+30,hb/2,16,lt)+ht(W-p-30,hb/2,16,lt)+tt(W/2,hb/2,W-2*p-120,lt)+[1,2,3,4,5].map(k=>ht(W*k/6,H-18,8,lt)).join('');break}
- case 38:{p=30;const b=70+ex;W=s+2*p;x=p;y=60;H=y+s+p+b;
-  const lp=a=>`<ellipse cx="${W/2+a}" cy="26" rx="34" ry="19" transform="rotate(${a<0?-22:22} ${W/2+a} 26)" fill="none" stroke="${fc}" stroke-width="10"/>`;
-  pre=R(0,40,W,H-40,18,`fill="${fc}"`)+R(W/2-22,40,44,y+s-40,0,`fill="${lt}" fill-opacity=".28"`)+R(0,y+s/2-22,W,44,0,`fill="${lt}" fill-opacity=".28"`)+R(x,y,s,s,12,`fill="${bg}"`)+lp(-34)+lp(34)+`<circle cx="${W/2}" cy="30" r="13" fill="${fc}"/>`;post=tt(W/2,(y+s+H)/2,W-70,lt);break}
- case 39:{const tbh=46,b=76+ex;W=s+2*p;x=p;y=tbh+p;H=y+s+b;
-  pre=R(0,0,124,tbh+22,14,`fill="${fc}"`)+R(0,tbh,W,H-tbh,22,`fill="${fc}"`)+ht(62,tbh/2+4,13,lt)+R(x,y,s,s,12,`fill="${bg}"`);post=tt(W/2,(y+s+H)/2,W-60,lt);break}
  case 40:{p=34;const b=76+ex;W=s+2*p;H=W+b;x=y=p;let h='';
   for(let k=11;k<W;k+=22)h+=`<circle cx="${k}" cy="0" r="7" fill="${bg}"/><circle cx="${k}" cy="${H}" r="7" fill="${bg}"/>`;
   for(let k=11;k<H;k+=22)h+=`<circle cx="0" cy="${k}" r="7" fill="${bg}"/><circle cx="${W}" cy="${k}" r="7" fill="${bg}"/>`;
@@ -1034,7 +1019,7 @@ function frame(i,s,fc,bg,lines,gap,ff,qu,lsp=0,fi=null,dd=null){
  return{W,H,x,y,pre,post}}
 
 function build(qr,px,o){
- const{n,m,qz,fin}=qr,u=10,side=(n+2*qz)*u,f=frame(o.fr,side,o.fc,o.bg,o.lines,o.gap,o.ff,qz*u,o.ls||0,o.fi,o.dd),
+ const{n,m,fin}=qr,u=10,qz=Math.max(qr.qz,Math.ceil(FQ(o.fr,o.lines.length,o.gap)/u)),side=(n+2*qz)*u,f=frame(o.fr,side,o.fc,o.bg,o.lines,o.gap,o.ff,qz*u,o.ls||0,o.fi,o.dd),
  ox=f.x+qz*u,oy=f.y+qz*u,cx=f.x+side/2,cy=f.y+side/2,lg=o.lm!='off'&&!qr.dm,pl=lg?n*u*.25:0;
  let d='',e='';
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
@@ -1136,7 +1121,7 @@ function renderFields(){
  qa('#fields [data-k]').forEach(el=>{const k=el.dataset.k;if(V[cur][k]===undefined)V[cur][k]=F[cur].find(f=>f[0]==k)[3];el.value=V[cur][k]});
  tr(q('#fields'));upd()}
 /* symbol picker (modal), shared by the logo and the frame caption: full lists, search (Material), top-10 most used per font set */
-const SY={logo:{sf:'ms',g:'home',c:null},frame:{sf:'ms',g:'favorite',c:null},deco:{sf:'ms',g:'favorite',c:null,on:false}},DM={logo:'home',frame:'favorite',deco:'favorite'},DECO=[18,21,24,25,29,31,32,33,34,35,37,39];
+const SY={logo:{sf:'ms',g:'home',c:null},frame:{sf:'ms',g:'favorite',c:null},deco:{sf:'ms',g:'favorite',c:null,on:false}},DM={logo:'home',frame:'favorite',deco:'favorite'},DECO=[21,24,25,29,31,32,34,35];
 let tg='logo',US={};try{US=JSON.parse(ls.get('pq-use')||'{}')||{}}catch(e){}
 const sfam=sf=>sf=='ms'?"'Material Symbols Outlined'":"'Noto Emoji'";
 const sfu=sf=>GU+(sf=='ms'?'Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0':'Noto+Emoji:wght@500');
@@ -1174,9 +1159,8 @@ const PAL=['#000000','#ffffff','#e4002b','#f26522','#ffd100','#009a44','#005eb8'
 qa('.sw').forEach(d=>{d.innerHTML=PAL.map(c=>`<button type="button" class="c" style="background:${c}" data-c="${c}" aria-label="${c}"></button>`).join('');
  d.onclick=e=>{const c=e.target.dataset.c;if(c){const i=q('#'+d.dataset.f);i.value=c;i.dispatchEvent(new Event('input',{bubbles:true}))}}});
 /* frame thumbnails */
-const FG={16:'📦',21:'📶',26:'💻',31:'💳',36:'🤲'};
-q('#frs').innerHTML=Array.from({length:41},(_,i)=>i).filter(i=>i!=17).map(i=>{const f=frame(i,300,'#64748b','#fff',['AB'],2.7,'sans-serif',40,2);
- return (FG[i]?`<span class="fh">${FG[i]}</span>`:'')+`<label class="sg fi"><input type="radio" name="frame" value="${i}"${i?'':' checked'}><span><svg viewBox="0 0 ${f.W} ${f.H}" aria-label="${i}">${f.pre}<rect x="${f.x}" y="${f.y}" width="300" height="300" fill="#cbd5e1"/>${f.post}</svg></span></label>`}).join('');
+q('#frs').innerHTML=Array.from({length:41},(_,i)=>i).filter(i=>![14,17,18,19,33,37,38,39].includes(i)).map(i=>{const f=frame(i,300,'#64748b','#fff',['AB'],2.7,'sans-serif',40,2);
+ return `<label class="sg fi"><input type="radio" name="frame" value="${i}"${i?'':' checked'}><span><svg viewBox="0 0 ${f.W} ${f.H}" aria-label="${i}">${f.pre}<rect x="${f.x}" y="${f.y}" width="300" height="300" fill="#cbd5e1"/>${f.post}</svg></span></label>`}).join('');
 /* blurred grey placeholder shown while there is no data */
 let phF=null;
 function setPh(dm){phF=dm;const r=dm?makeDM('ProstoQR'):makeQR('ProstoQR',1,1);

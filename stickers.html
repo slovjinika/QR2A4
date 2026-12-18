@@ -72,7 +72,7 @@ dialog{width:min(640px,94vw);max-height:86vh;border:1px solid var(--ln);border-r
 <button id="noimg" class="w">Прибрати зображення</button>
 <label class="r w"><input type="checkbox" id="one">Зміни — лише для цього стікера</label>
 <div class="g w" id="sty"></div>
-<button id="rst" class="w">Скинути до загальних</button>
+<button id="rst">Скинути до загальних</button><button id="rsg">Скинути загальні до пресету</button>
 </div>
 <h2>Вигляд</h2>
 <div class="g" id="lk"></div>
@@ -85,7 +85,7 @@ dialog{width:min(640px,94vw);max-height:86vh;border:1px solid var(--ln);border-r
 <script>
 const $=i=>document.getElementById(i),MM=3.7795,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* локалізація: українська лише якщо мова системи — українська, інакше англійська */
-const auto=/^uk/i.test(navigator.language||'')?'uk':'en';let LP='';try{LP=JSON.parse(localStorage.getItem('stk.lang'))||''}catch(e){}let L=LP||auto;const EN={},P=['Стікери','Stickers','Сітка','Grid','Параметри сітки','Grid settings','+ Новий','+ New','Дублювати','Duplicate','Видалити','Delete','Розділити копії','Split copies','Вибраний стікер','Selected sticker','Текст','Text','Підпис','Caption','Копій','Copies','Повернути на 90°','Rotate 90°','Обрати іконку','Choose icon','Зображення (можна кілька — по стікеру на файл)','Image (several files: one sticker each)','Прибрати зображення','Remove image','Зміни — лише для цього стікера','Apply changes to this sticker only','Скинути до загальних','Reset to common','Вигляд','Appearance','Друк / зберегти PDF','Print / save PDF','Масштаб','Zoom','Вмістити','Fit','Клік — вибір. Синій кружечок — розмір вмісту, помаранчевий — розмір стікера','Click to select. Blue dot: content size, orange: sticker size','Зберегти пресет','Save preset','Видалити пресет','Delete preset','Експорт','Export','Імпорт','Import','Без іконки','No icon','Пошук англійською: heart, car…','Search: heart, car…','Найвживаніші','Most used','Не вдалося завантажити список. Перевірте інтернет.','Could not load the list. Check your connection.','Ширина стікера, мм','Sticker width, mm','Висота стікера, мм','Sticker height, mm','Колонок','Columns','Рядків','Rows','Проміжок X, мм','Gap X, mm','Проміжок Y, мм','Gap Y, mm','Відступ збоку, мм','Side margin, mm','Пропустити клітинок','Skip cells','Відступ зверху, мм (порожньо — центр)','Top margin, mm (empty = centered)','Зсув 1-го ряду','Row 1 shift','Зсув 2-го ряду','Row 2 shift','Зсув 3-го ряду','Row 3 shift','У блоці','In block','До краю блоку','To block edge','По центру','Centered','Порядок','Order','Рядками','By rows','З поворотом','Rotated','Колонками','By columns','Змійкою','Snake','Стікер на аркуші повернутий на 90°','Sticker rotated 90° on the sheet','Лінії калібрування між блоками','Calibration lines between blocks','Друкувати лінії','Print the lines','Колір рамки','Border color','Товщина рамки, мм','Border width, mm','Рамка','Border','Суцільна','Solid','Пунктир','Dashed','Без рамки','None','Внутрішній відступ, мм','Padding, mm','Показувати','Show','Зображення','Image','Іконка','Icon','Текст, pt','Text, pt','Підпис, pt','Caption, pt','Зображення, мм','Image, mm','Іконка, мм','Icon, mm','Шрифт тексту','Text font','Шрифт підпису','Caption font','Колір тексту','Text color','Фон тексту','Text background','Колір підпису','Caption color','Фон підпису','Caption background','Колір іконки','Icon color','Фон іконки','Icon background','Фон стікера','Sticker background',' шт. · ',' pcs · ',' арк.',' sheets',' (свій)',' (own)','Стандартні','Standard','Мої пресети','My presets','— змінено вручну —','— custom —','Назва пресету','Preset name','Новий','New','Стікери — редактор стікерів для друку на А4 (PDF онлайн)','Stickers — A4 sticker editor with PDF print (online)','Крихке','Fragile','Не кантувати','Do not tilt','Склад А','Warehouse A','Полиця 12','Shelf 12'];
+const auto=/^uk/i.test(navigator.language||'')?'uk':'en';let LP='';try{LP=JSON.parse(localStorage.getItem('stk.lang'))||''}catch(e){}let L=LP||auto;const EN={},P=['Стікери','Stickers','Сітка','Grid','Параметри сітки','Grid settings','+ Новий','+ New','Дублювати','Duplicate','Видалити','Delete','Розділити копії','Split copies','Вибраний стікер','Selected sticker','Текст','Text','Підпис','Caption','Копій','Copies','Повернути на 90°','Rotate 90°','Обрати іконку','Choose icon','Зображення (можна кілька — по стікеру на файл)','Image (several files: one sticker each)','Прибрати зображення','Remove image','Зміни — лише для цього стікера','Apply changes to this sticker only','Скинути до загальних','Reset to common','Вигляд','Appearance','Друк / зберегти PDF','Print / save PDF','Масштаб','Zoom','Вмістити','Fit','Клік — вибір. Синій кружечок — розмір вмісту, помаранчевий — розмір стікера','Click to select. Blue dot: content size, orange: sticker size','Зберегти пресет','Save preset','Видалити пресет','Delete preset','Експорт','Export','Імпорт','Import','Без іконки','No icon','Пошук англійською: heart, car…','Search: heart, car…','Найвживаніші','Most used','Не вдалося завантажити список. Перевірте інтернет.','Could not load the list. Check your connection.','Ширина стікера, мм','Sticker width, mm','Висота стікера, мм','Sticker height, mm','Колонок','Columns','Рядків','Rows','Проміжок X, мм','Gap X, mm','Проміжок Y, мм','Gap Y, mm','Відступ збоку, мм','Side margin, mm','Пропустити клітинок','Skip cells','Відступ зверху, мм (порожньо — центр)','Top margin, mm (empty = centered)','Зсув 1-го ряду','Row 1 shift','Зсув 2-го ряду','Row 2 shift','Зсув 3-го ряду','Row 3 shift','У блоці','In block','До краю блоку','To block edge','По центру','Centered','Порядок','Order','Рядками','By rows','З поворотом','Rotated','Колонками','By columns','Змійкою','Snake','Стікер на аркуші повернутий на 90°','Sticker rotated 90° on the sheet','Лінії калібрування між блоками','Calibration lines between blocks','Друкувати лінії','Print the lines','Колір рамки','Border color','Товщина рамки, мм','Border width, mm','Рамка','Border','Суцільна','Solid','Пунктир','Dashed','Без рамки','None','Внутрішній відступ, мм','Padding, mm','Показувати','Show','Зображення','Image','Іконка','Icon','Текст, pt','Text, pt','Підпис, pt','Caption, pt','Зображення, мм','Image, mm','Іконка, мм','Icon, mm','Шрифт тексту','Text font','Шрифт підпису','Caption font','Колір тексту','Text color','Фон тексту','Text background','Колір підпису','Caption color','Фон підпису','Caption background','Колір іконки','Icon color','Фон іконки','Icon background','Фон стікера','Sticker background',' шт. · ',' pcs · ',' арк.',' sheets',' (свій)',' (own)','Стандартні','Standard','Мої пресети','My presets','— змінено вручну —','— custom —','Назва пресету','Preset name','Новий','New','Стікери — редактор стікерів для друку на А4 (PDF онлайн)','Stickers — A4 sticker editor with PDF print (online)','Скинути загальні до пресету','Reset common to preset','Не вдалося зберегти: переповнене сховище браузера. Експортуйте пресет у файл.','Could not save: browser storage is full. Export the preset to a file instead.','Крихке','Fragile','Не кантувати','Do not tilt','Склад А','Warehouse A','Полиця 12','Shelf 12'];
 for(let i=0;i<P.length;i+=2)EN[P[i]]=P[i+1];
 const DESC=document.querySelector('meta[name=description]').content;EN[DESC]='A4 sticker editor: images, Material and Noto icons, text and caption, per-sticker sizes and styles, preset grids for self-adhesive paper (105×99 mm). Runs in your browser, free.';
 const t=s=>L=='uk'?s:(EN[s]||s),nm=n=>L=='uk'?n:n.replace('шт.','pcs').replace('у блоці','per block').replace('мм','mm').replace(/(\d),(\d)/g,'$1.$2');
@@ -103,11 +103,11 @@ const PR={'6 шт. · 1×1 у блоці (80×94 мм)':Object.assign({},D,{stW:
 '54 шт. · 3×3 у блоці (25×28 мм)':Object.assign({},D,{stW:25,stH:28,cols:3,rows:3,mY:5,r1:-5,r2:-5,r3:0,pad:1.5,tp:10,cp:6,ih:11,is:9}),
 '216 шт. · 6×6 (13,5×15,7 мм), Micro QR':M,
 '216 шт. · 6×6 (13,5×15,7 мм), Data Matrix':Object.assign({},M,{pad:0})};
-const FF="'IBM Plex Sans'",G=Object.assign({off:0,bc:'#222222',bs:'solid',gd:true,gp:false,sI:true,sO:true,sT:true,sC:true,ft:FF,fc:FF,tc:'#4d4d4d',tb:'',cc:'#4d4d4d',cb:'',ic:'#4d4d4d',ib:'',bg:'#ffffff'},D);
-const LSg=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const FF="'IBM Plex Sans'",ST0={sI:true,sO:true,sT:true,sC:true,ft:FF,fc:FF,tc:'#4d4d4d',tb:'',cc:'#4d4d4d',cb:'',ic:'#4d4d4d',ib:'',bg:'#ffffff'},G=Object.assign({off:0,bc:'#4d4d4d',bs:'solid',gd:true,gp:false},ST0,D);let base=PR[Object.keys(PR)[2]];
+const LSg=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
 let CP=LSg('stk.pr',{}),TOP=LSg('stk.top',{});
 const mk=o=>Object.assign({t:'',c:'',ico:'',icf:'e',img:'',n:1,o:{},rz:0},o),cl=o=>JSON.parse(JSON.stringify(o));
-let items=[mk({ico:'⚠️',icf:'c',t:t('Крихке'),c:t('Не кантувати'),n:4}),mk({ico:'📦',icf:'e',t:t('Склад А'),c:t('Полиця 12'),n:4})],sel=0,act=null,drag=null,z=1;
+let items=[mk({ico:'wine_bar',icf:'f',t:t('Крихке'),c:t('Не кантувати'),n:4}),mk({ico:'📦',icf:'e',t:t('Склад А'),c:t('Полиця 12'),n:4})],sel=0,act=null,drag=null,z=1;
 const cur=()=>items[sel],ev=(it,k)=>it.o[k]??G[k],one=()=>$('one').checked;
 const IF={m:"'Material Symbols Outlined'",f:"'MS Fill'",e:"'Noto Emoji'",c:"'Noto Color Emoji'",s:"'Noto Sans Symbols','Noto Sans Symbols 2'"};
 /* панель */
@@ -170,7 +170,17 @@ $('side').addEventListener('input',e=>{
   else(one()?it.o:G)[s]=v;
   render();sync()}
  else if(f){it[f]=f=='n'?Math.min(500,Math.max(1,+q.value||1)):q.value;all()}});
-$('pre').onchange=e=>{const v=e.target.value;if(v[0]=='b')Object.assign(G,PR[v.slice(2)]);else if(v[0]=='c')Object.assign(G,CP[v.slice(2)]);all()};
+/* пресети зберігають і налаштування, і вміст стікерів (зображення — у вигляді data URL) */
+const b2d=u=>new Promise(r=>{const i=new Image();i.onload=()=>{const W=i.naturalWidth||300,H=i.naturalHeight||300,k=Math.min(1,1200/Math.max(W,H)),c=document.createElement('canvas');c.width=W*k;c.height=H*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/webp',.9))};i.onerror=()=>r('');i.src=u}),
+pack=async()=>{const a=cl(items);for(const it of a)if(it.img&&it.img[0]=='b')it.img=await b2d(it.img);return a},
+unpack=async a=>{a=cl(a);for(const it of a)if(it.img&&it.img[0]=='d')it.img=URL.createObjectURL(await(await fetch(it.img)).blob());return a};
+async function savePreset(){const n=prompt(t('Назва пресету'));if(!n)return;CP[n]={G:cl(G),items:await pack()};base=CP[n].G;
+ if(!LSs('stk.pr',CP))alert(t('Не вдалося зберегти: переповнене сховище браузера. Експортуйте пресет у файл.'));presets('c:'+n)}
+async function exportAll(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'stickers',G,items:await pack(),presets:CP},null,1)],{type:'application/json'}));a.download='stickers-settings_'+ts()+'.json';a.click()}
+$('pre').onchange=async e=>{const v=e.target.value;
+ if(v[0]=='b'){base=PR[v.slice(2)];Object.assign(G,base)}
+ else if(v[0]=='c'){const q=CP[v.slice(2)];base=q.G||q;Object.assign(G,base);if(q.items){items=await unpack(q.items);sel=0;act=null}}
+ all()};
 $('side').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.i!=null){sel=+d.i;act=null}
@@ -179,16 +189,17 @@ $('side').addEventListener('click',e=>{
  else if(b.id=='del'){if(items.length>1){items.splice(sel,1);sel=Math.min(sel,items.length-1)}}
  else if(b.id=='spl'){const n=cur().n;cur().n=1;items.splice(sel+1,0,...Array.from({length:n-1},()=>cl(cur())))}
  else if(b.id=='noimg')cur().img='';
- else if(b.id=='rst')cur().o={};
+ else if(b.id=='rst'){cur().o={};cur().rz=0}
+ else if(b.id=='rsg')['tp','cp','ih','is',...Object.keys(ST0)].forEach(k=>G[k]=base[k]??ST0[k]);
  else if(b.id=='rz')cur().rz=((cur().rz|0)+1)%4;
  else if(b.id=='symB'){$('dlg').showModal();topSym();fill();return}
- else if(b.id=='psv'){const n=prompt(t('Назва пресету'));if(!n)return;CP[n]=cl(G);LSs('stk.pr',CP);presets('c:'+n)}
+ else if(b.id=='psv'){savePreset();return}
  else if(b.id=='pdl'){const v=$('pre').value;if(v[0]!='c')return;delete CP[v.slice(2)];LSs('stk.pr',CP);presets('')}
- else if(b.id=='pex'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'stickers',G,presets:CP},null,1)],{type:'application/json'}));a.download='stickers-settings_'+ts()+'.json';a.click();return}
+ else if(b.id=='pex'){exportAll();return}
  else if(b.id=='pim'){$('pif').click();return}
  else return;
  all()});
-$('pif').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.G)Object.assign(G,j.G);if(j.presets)Object.assign(CP,j.presets);LSs('stk.pr',CP);presets('');all()}catch(x){alert(x.message)}e.target.value=''};
+$('pif').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(j.G)Object.assign(G,j.G);if(j.items){items=await unpack(j.items);sel=0;act=null}if(j.presets)Object.assign(CP,j.presets);LSs('stk.pr',CP);presets('');all()}catch(x){alert(x.message)}e.target.value=''};
 $('fi').onchange=e=>{const b=JSON.stringify(cur());
  [...e.target.files].forEach((f,i)=>{if(i){items.splice(sel+1,0,JSON.parse(b));sel++}cur().img=URL.createObjectURL(f)});
  e.target.value='';all()};

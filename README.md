@@ -7,6 +7,14 @@
 
 **QR2A4** is a lightweight, offline-capable web application for generating print-ready PDF sheets of **QR, Micro QR, and Data Matrix** stickers formatted for standard A4 paper.
 
+Demo:
+
+[QR2A4](https://slovjinika.github.io/QR2A4/)
+
+[Stickers](https://slovjinika.github.io/QR2A4/stickers.html)
+
+[ProstoQR](https://slovjinika.github.io/QR2A4/prostoQR.html)
+
 ## ✨ Features
 
 * **Works Completely Offline:** Runs locally in your browser with zero server dependencies — ideal for air-gapped environments, warehouses, or unstable internet connections.

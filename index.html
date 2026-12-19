@@ -90,7 +90,7 @@ main{display:flex;flex-direction:column;min-width:0;min-height:0}
 <script>
 const PT=25.4/72, $=s=>document.querySelector(s);
 const BASE={blockW:105,blockH:99,blocksX:2,blocksY:3,stW:38,stH:42,cols:2,rows:2,order:'rows',gapX:2,gapY:2,mMode:'edge',mX:5,mY:10,r1:0,r2:0,r3:7.5,
- bw:.5,txtRatio:.16,pt:12,txtShift:-1,qrPad:2,qrScale:1,minPt:4,ecc:'H',mqrEcc:'L',paper:'A4',pageW:210,pageH:297,landscape:false,rotate:true,codeType:'qr',quiet:1,textColor:'#4d4d4d',qrColor:'#4d4d4d',qrBg:'#ffffff',labelBg:'#ffffff',borderColor:'#4d4d4d',font:'roboto',bold:true,showGuides:true,printGuides:true,gColor:'#ff00ff',gW:.25,gOp:.4,gInset:5,lang:'auto',theme:'auto',
+ bw:.5,txtRatio:.16,pt:12,txtShift:-1,qrPad:2,qrScale:1,minPt:4,ecc:'H',mqrEcc:'L',paper:'A4',pageW:210,pageH:297,landscape:false,rotate:true,codeType:'qr',quiet:1,textColor:'#4d4d4d',qrColor:'#4d4d4d',qrBg:'#ffffff',labelBg:'#ffffff',borderColor:'#4d4d4d',font:'roboto',fw:700,showGuides:true,printGuides:true,gColor:'#ff00ff',gW:.25,gOp:.4,gInset:5,lang:'auto',theme:'auto',
  useRange:true,from:1,to:24,step:1,pad:8,prefix:'',suffix:'',useList:false,list:'',copies:1,qrFmt:'',txtFmt:'',
  offset:0,offX:0,offY:0,borderStyle:'solid',safeT:4,safeB:4,safeL:5,safeR:5,showSafe:true,guideType:'blocks',guideArea:'page',gFlip:'0',gDiv:4,gSq:true,gDash:'solid',smart:false,minMod:.25,zoom:'fit',logoPct:22,symF:'e',sym:'😀',symColor:'#4d4d4d',editPv:true};
 const PRESETS={
@@ -121,7 +121,16 @@ sheet('Letter · Avery 5162 · 14 (101.6×33.9 mm)','Letter',2,7,101.6,33.87,4.7
 sheet('Letter · Avery 5163 / 8163 · 10 (101.6×50.8 mm)','Letter',2,5,101.6,50.8,4.76);
 sheet('Letter · Avery 5164 · 6 (101.6×84.7 mm)','Letter',2,3,101.6,84.67,4.76);
 const E='https://cdn.jsdelivr.net/npm/@expo-google-fonts/',NS='https://cdn.jsdelivr.net/gh/notofonts/notofonts.github.io/fonts/NotoSans/hinted/ttf/NotoSans-';
-const FONTS={roboto:['Roboto',E+'roboto/400Regular/Roboto_400Regular.ttf',E+'roboto/700Bold/Roboto_700Bold.ttf'],inter:['Inter',E+'inter/400Regular/Inter_400Regular.ttf',E+'inter/700Bold/Inter_700Bold.ttf'],noto:['Noto Sans',E+'noto-sans/400Regular/NotoSans_400Regular.ttf',E+'noto-sans/700Bold/NotoSans_700Bold.ttf'],notoC:['Noto Sans Condensed',NS+'Condensed.ttf',NS+'CondensedBold.ttf'],notoX:['Noto Sans ExtraCondensed',NS+'ExtraCondensed.ttf',NS+'ExtraCondensedBold.ttf'],plexMono:['IBM Plex Mono',E+'ibm-plex-mono/400Regular/IBMPlexMono_400Regular.ttf',E+'ibm-plex-mono/700Bold/IBMPlexMono_700Bold.ttf'],mono:['Roboto Mono',E+'roboto-mono/400Regular/RobotoMono_400Regular.ttf',E+'roboto-mono/700Bold/RobotoMono_700Bold.ttf']};
+const FONTS={roboto:['Roboto',E+'roboto/400Regular/Roboto_400Regular.ttf',E+'roboto/700Bold/Roboto_700Bold.ttf'],inter:['Inter',E+'inter/400Regular/Inter_400Regular.ttf',E+'inter/700Bold/Inter_700Bold.ttf'],noto:['Noto Sans',E+'noto-sans/400Regular/NotoSans_400Regular.ttf',E+'noto-sans/700Bold/NotoSans_700Bold.ttf'],notoC:['Noto Sans Condensed',NS+'Condensed.ttf',NS+'CondensedBold.ttf'],notoX:['Noto Sans ExtraCondensed',NS+'ExtraCondensed.ttf',NS+'ExtraCondensedBold.ttf'],plexMono:['IBM Plex Mono',E+'ibm-plex-mono/400Regular/IBMPlexMono_400Regular.ttf',E+'ibm-plex-mono/700Bold/IBMPlexMono_700Bold.ttf'],mono:['Roboto Mono',E+'roboto-mono/400Regular/RobotoMono_400Regular.ttf',E+'roboto-mono/700Bold/RobotoMono_700Bold.ttf'],
+ geologica:['Geologica'],commissioner:['Commissioner'],sourceSerif:['Source Serif 4'],literata:['Literata'],plexSerif:['IBM Plex Serif'],robotoSerif:['Roboto Serif'],notoSerif:['Noto Serif']};
+// Статичні TTF пакета @expo-google-fonts: <пакет>/<вага><Назва>/<Файл>_<вага><Назва>.ttf — тут же перелік доступних ваг кожної гарнітури
+const WN={100:'Thin',200:'ExtraLight',300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'},
+ XF=(pk,fl,a,b)=>{const ws=[];for(let w=a;w<=b;w+=100)ws.push(w);return{ws,u:w=>`${E}${pk}/${w}${WN[w]}/${fl}_${w}${WN[w]}.ttf`}},
+ FSPEC={roboto:XF('roboto','Roboto',100,900),inter:XF('inter','Inter',100,900),noto:XF('noto-sans','NotoSans',100,900),plexMono:XF('ibm-plex-mono','IBMPlexMono',100,700),mono:XF('roboto-mono','RobotoMono',100,700),
+  geologica:XF('geologica','Geologica',100,900),commissioner:XF('commissioner','Commissioner',100,900),sourceSerif:XF('source-serif-4','SourceSerif4',200,900),literata:XF('literata','Literata',200,900),plexSerif:XF('ibm-plex-serif','IBMPlexSerif',100,700),robotoSerif:XF('roboto-serif','RobotoSerif',100,900),notoSerif:XF('noto-serif','NotoSerif',100,900)};
+const fwOf=k=>{const ws=FSPEC[k]?FSPEC[k].ws:[400,700],w=+S.fw||400;return ws.reduce((b,x)=>Math.abs(x-w)<Math.abs(b-w)?x:b,ws[0])}, // найближча доступна вага гарнітури
+ fontUrl=(k,w)=>FSPEC[k]?FSPEC[k].u(w):FONTS[k][w>=600?2:1],
+ fbk=k=>/Mono/.test(FONTS[k][0])?'monospace':/Serif|Literata/.test(FONTS[k][0])?'serif':'sans-serif';
 const FIELDS={
  d:[['useRange','Діапазон','c'],['from','Від','n'],['to','До','n'],['step','Крок','n'],['pad','Довжина з нулями (0001 → 4)','n'],['prefix','Префікс','t'],['suffix','Суфікс','t'],
   ['useList','Власний список','c'],['list','Значення, кожне з нового рядка','a'],['file','Додати з .txt / .csv','f'],['fileHint','Колонки у файлі розділяйте символом ; або комою (або Tab); у списку вище — клавішею Tab. Приклад рядка: A001;Ноутбук Dell — тут {1} = A001, {2} = Ноутбук Dell.','q'],['copies','Копій кожної етикетки','n'],['codeType','Тип коду','s',['qr','qrimg','qrsym','mqr','dm','img']],['imgUp','Завантажити зображення','u'],['symPick','','y'],['symColor','Колір символа','k'],['logoPct','Розмір зображення в центрі (% від QR)','n'],['ecc','Корекція помилок QR','s',['L','M','Q','H']],['mqrEcc','Корекція помилок Micro QR','s',['L','M','Q']],['quiet','Тиха зона навколо коду (модулів)','n'],['hint','Data Matrix: корекція помилок (Ріда–Соломона, ECC200) вбудована й не налаштовується.','h'],
@@ -130,12 +139,13 @@ const FIELDS={
   ['blockW','Блок, ширина (мм)','n'],['blockH','Блок, висота (мм)','n'],['blocksX','Блоків по X','n'],['blocksY','Блоків по Y','n'],
   ['gapX','Проміжок X (мм)','n'],['gapY','Проміжок Y (мм)','n'],['order','Порядок нумерації','s',['rows','rowsR','snake','cols','colsB','rot']],['mMode','Вирівнювання блоку','s',['edge','center']],
   ['mX','Відступ збоку (мм)','n'],['mY','Відступ зверху (порожньо = по центру)','n'],['r1','Зсув вгору, ряд блоків 1','n'],['r2','Зсув вгору, ряд 2','n'],['r3','Зсув вгору, ряд 3','n'],
-  ['txtRatio','Частка зони тексту (0–1)','n'],['pt','Шрифт (pt)','n'],['font','Гарнітура','s',Object.keys(FONTS)],['bold','Жирний шрифт','c'],['minPt','Мін. шрифт (pt)','n'],['txtShift','Зсув тексту (мм)','n'],['qrPad','Відступ QR (мм)','n'],['qrScale','Масштаб QR','n']],
+  ['txtRatio','Частка зони тексту (0–1)','n'],['pt','Шрифт (pt)','n'],['font','Гарнітура','s',Object.keys(FONTS)],['fw','Жирність шрифта','s',['100','200','300','400','500','600','700','800','900']],['minPt','Мін. шрифт (pt)','n'],['txtShift','Зсув тексту (мм)','n'],['qrPad','Відступ QR (мм)','n'],['qrScale','Масштаб QR','n']],
  p:[['paper','Формат паперу','s',[...Object.keys(PAPER),'custom']],['landscape','Альбомна орієнтація','c'],['pageW','Ширина аркуша (мм)','n'],['pageH','Висота аркуша (мм)','n'],['offset','Пропустити перші N комірок','n'],['offX','Зміщення по горизонталі (мм)','n'],['offY','Зміщення по вертикалі (мм)','n'],['borderStyle','Рамки етикеток','s',['solid','dashed','off']],
   ['bw','Товщина рамки (мм)','n'],['textColor','Колір тексту','k'],['qrColor','Колір QR','k'],['qrBg','Колір фону QR','k'],['labelBg','Колір стікера','k'],['borderColor','Колір рамки','k'],['safeT','Безпечна зона зверху (мм)','n'],['safeB','Безпечна зона знизу (мм)','n'],['safeL','Безпечна зона зліва (мм)','n'],['safeR','Безпечна зона справа (мм)','n'],['showSafe','Показувати безпечну зону','c'],['editPv','Змінювати розміри перетягуванням у перегляді','c'],['showGuides','Показувати лінії калібрування','c'],['printGuides','Друкувати лінії калібрування','c'],['guideType','Тип ліній калібрування','s',['off','blocks','thirds','phi','spiral','diag','harmonic','dynamic','triangles','central']],['guideArea','Область ліній калібрування','s',['page','safe','block']],['gFlip','Орієнтація (спіраль, трикутники)','s',['0','1','2','3']],['gDiv','Діагональна сітка: кількість поділів','n'],['gSq','Спіраль: показувати квадрати','c'],['gDash','Стиль ліній калібрування','s',['solid','dashed','dotted']],['gInset','Відступ крайніх ліній від краю (мм)','n'],['gColor','Колір ліній калібрування','k'],['gW','Товщина ліній (мм)','n'],['gOp','Непрозорість ліній (0–1)','n'],['rst','Скинути налаштування за замовчуванням','b']],
  a:[['lang','Мова','s',['auto','uk','en','ja','es','zh','de','fr']],['theme','Тема','s',['auto','light','dracula','hcl','hcd','brand','brandL','cbT','cbM']],['about','','i']]};
 const LBL=Object.assign(Object.fromEntries(Object.entries(FONTS).map(([k,v])=>[k,v[0]])),{qrimg:'QR із зображенням у центрі',qrsym:'QR з емодзі / символом',brand:'Фірмена (темна)',brandL:'Фірмена (світла)',cbT:'Тританопія',cbM:'Монохромна',rows:'по рядках',rot:'повернутий блок',edge:'до краю A4',center:'по центру',solid:'суцільна',dashed:'пунктирна',off:'вимкнено',custom:'Власний розмір',qr:'QR-код',mqr:'Micro QR',dm:'Data Matrix',img:'Своє зображення',rowsR:'по рядках, справа наліво',snake:'змійкою',cols:'по колонках, зверху вниз',colsB:'по колонках, знизу вгору',uk:'Українська',en:'English',ja:'日本語',es:'Español',zh:'中文',de:'Deutsch',fr:'Français',auto:'Як у системі',light:'Світла',dracula:'Dracula',hcl:'Висока контрастність (світла)',hcd:'Висока контрастність (темна)',blocks:'Межі блоків',thirds:'Правило третин',phi:'Сітка золотого перерізу (Phi Grid)',spiral:'Спіраль Фібоначчі',diag:'Діагональна сітка',harmonic:'Гармонічна арматура',dynamic:'Динамічна симетрія',triangles:'Золоті трикутники',central:'Центральна симетрія',page:'весь аркуш',safe:'у межах безпечної зони',block:'кожен блок',0:'звичайна',1:'дзеркально ↔',2:'дзеркально ↕',3:'поворот на 180°',dotted:'крапкова'});
-const migSafe=v=>{if(v.theme==='cbP'||v.theme==='cbD')v.theme='light';if(v.qrFmt==='{v}')v.qrFmt='';if(v.txtFmt==='{v}')v.txtFmt='';const x=v.safeX??v.safe,y=v.safeY??v.safe;if(x!=null){v.safeL??=x;v.safeR??=x}if(y!=null){v.safeT??=y;v.safeB??=y}delete v.safe;delete v.safeX;delete v.safeY;return v};
+Object.assign(LBL,{100:'100 · Thin',200:'200 · ExtraLight',300:'300 · Light',400:'400 · Regular',500:'500 · Medium',600:'600 · SemiBold',700:'700 · Bold',800:'800 · ExtraBold',900:'900 · Black'});
+const migSafe=v=>{if(v.theme==='cbP'||v.theme==='cbD')v.theme='light';if(v.qrFmt==='{v}')v.qrFmt='';if(v.txtFmt==='{v}')v.txtFmt='';const x=v.safeX??v.safe,y=v.safeY??v.safe;if(x!=null){v.safeL??=x;v.safeR??=x}if(y!=null){v.safeT??=y;v.safeB??=y}if(v.fw==null&&v.bold!=null)v.fw=v.bold?700:400;delete v.bold;delete v.safe;delete v.safeX;delete v.safeY;return v};
 let S=Object.assign({},BASE,migSafe(JSON.parse(localStorage.getItem('qr2a4.s')||'{}'))), items=[], L=null, cur=0, fontBuf=null, timer;
 try{if(!localStorage.getItem('qr2a4.m5')){localStorage.setItem('qr2a4.m5','1');if(localStorage.getItem('qr2a4.s')&&S.safeL===4&&S.safeR===4){S.safeL=5;S.safeR=5;localStorage.setItem('qr2a4.s',JSON.stringify(S))}}}catch(e){} // одноразово: старе типове 4/4 → нове 5/5
 const custom=()=>JSON.parse(localStorage.getItem('qr2a4.p')||'{}');
@@ -1749,7 +1759,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)
 const perPage=s=>s.blocksX*s.blocksY*s.cols*s.rows;
 const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const cv=document.createElement('canvas').getContext('2d');
-const mPrev=(t,pt)=>{cv.font=`${S.bold?700:400} 100px QF-${S.font}-${+S.bold}, Arial, sans-serif`;return cv.measureText(t).width/100*pt*PT};
+const mPrev=(t,pt)=>{const w=fwOf(S.font);cv.font=`${w} 100px QF-${S.font}-${w}, ${fbk(S.font)}`;return cv.measureText(t).width/100*pt*PT};
 
 /* ---------- Зміна розмірів перетягуванням у перегляді ---------- */
 let DRG=null,SEL=null; // SEL = вибраний елемент стікера: QR або текст
@@ -1791,7 +1801,7 @@ function svgPage(pg){
   lF.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="${S.labelBg}"/>`);
   if(S.borderStyle!=='off')lK.push(`<rect x="${c.x+S.bw/2}" y="${c.y+S.bw/2}" width="${c.w-S.bw}" height="${c.h-S.bw}" fill="none" stroke="${S.borderColor}" stroke-width="${S.bw}"${dash}/>`);
   lB.push(`<rect x="${c.q.x}" y="${c.q.y}" width="${c.q.s}" height="${c.q.s}" fill="${S.qrBg}"/>`);
-  lQ.push(`${codeSvg(c)}<text transform="translate(${c.t.x} ${c.t.y})${c.t.rot?' rotate(-90)':''}" font-size="${c.t.size*PT}" text-anchor="middle" fill="${S.textColor}" font-family="QF-${S.font}-${+S.bold},Arial,sans-serif" font-weight="${S.bold?700:400}">${esc(c.t.str)}</text>`);
+  lQ.push(`${codeSvg(c)}<text transform="translate(${c.t.x} ${c.t.y})${c.t.rot?' rotate(-90)':''}" font-size="${c.t.size*PT}" text-anchor="middle" fill="${S.textColor}" font-family="QF-${S.font}-${fwOf(S.font)},${fbk(S.font)}" font-weight="${fwOf(S.font)}">${esc(c.t.str)}</text>`);
   if(c.out||(!isImg()&&!qrRuns(c.qr)))lO.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="rgba(220,38,38,.3)" stroke="#dc2626" stroke-width=".4"/>`);
  }
  r+=lF.join('')+lB.join('')+lQ.join('')+lK.join('')+lO.join('');
@@ -1862,8 +1872,8 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;
  if(k==='landscape'){const a=Math.min(S.pageW,S.pageH),b=Math.max(S.pageW,S.pageH);S.pageW=S.landscape?b:a;S.pageH=S.landscape?a:b;fill()}
  if(k==='pageW'||k==='pageH'){S.paper=Object.keys(PAPER).find(n=>PAPER[n].slice().sort().join()===[S.pageW,S.pageH].sort().join())||'custom';S.landscape=S.pageW>S.pageH;document.querySelector('[data-k=paper]').value=S.paper;document.querySelector('[data-k=landscape]').checked=S.landscape}
  if(k==='codeType'||k==='guideType')vis();
- if(k==='lang')applyLang();if(k==='theme')applyTheme();if(k==='font'||k==='bold')loadFont().catch(()=>{});later()});
-const keep=['useRange','prefix','suffix','pad','step','useList','list','copies','qrFmt','txtFmt','ecc','mqrEcc','offset','offX','offY','borderStyle','bw','textColor','qrColor','qrBg','labelBg','borderColor','font','bold','showGuides','printGuides','gColor','gW','gOp','gInset','guideArea','gFlip','gDiv','gSq','gDash','lang','theme','smart','minMod','safeT','safeB','safeL','safeR','showSafe','zoom','logoPct','symF','sym','symColor','editPv'];
+ if(k==='lang')applyLang();if(k==='theme')applyTheme();if(k==='font'||k==='fw')loadFont().catch(()=>{});later()});
+const keep=['useRange','prefix','suffix','pad','step','useList','list','copies','qrFmt','txtFmt','ecc','mqrEcc','offset','offX','offY','borderStyle','bw','textColor','qrColor','qrBg','labelBg','borderColor','font','fw','showGuides','printGuides','gColor','gW','gOp','gInset','guideArea','gFlip','gDiv','gSq','gDash','lang','theme','smart','minMod','safeT','safeB','safeL','safeR','showSafe','zoom','logoPct','symF','sym','symColor','editPv'];
 const layoutKeys=Object.keys(BASE).filter(k=>!keep.includes(k));
 function presets(){const c=Object.keys(custom());
  const o=n=>`<option value="b:${esc(n)}">${esc(n)}</option>`;
@@ -1983,11 +1993,13 @@ $('#zoom').onchange=e=>{S.zoom=e.target.value;save();draw()};
 /* ---------- PDF (вектор: прямокутники QR + текст Roboto) ---------- */
 const fonts={};
 function loadFont(){
- const key=S.font+(S.bold?'b':'r'),fam=`QF-${S.font}-${+S.bold}`;
+ const w=fwOf(S.font),key=S.font+w,fam=`QF-${S.font}-${w}`;
  return fonts[key]||(fonts[key]=(async()=>{
-  const r=await fetch(FONTS[S.font][S.bold?2:1]);if(!r.ok)throw new Error(t('Не вдалося завантажити шрифт. Перевірте інтернет-з’єднання.'));
+  const u=fontUrl(S.font,w);let r=null;
+  for(const x of[u,u.replace('cdn.jsdelivr.net/npm','unpkg.com')]){try{r=await fetch(x);if(r.ok)break}catch(e){r=null}}
+  if(!r||!r.ok)throw new Error(t('Не вдалося завантажити шрифт. Перевірте інтернет-з’єднання.'));
   const buf=await r.arrayBuffer();
-  try{const f=new FontFace(fam,buf.slice(0),{weight:S.bold?'700':'400'});await f.load();document.fonts.add(f);update()}catch(e){}
+  try{const f=new FontFace(fam,buf.slice(0),{weight:String(w)});await f.load();document.fonts.add(f);update()}catch(e){}
   return buf})().catch(e=>{delete fonts[key];throw e}));
 }
 const b64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
@@ -2036,17 +2048,17 @@ const svgDefs=()=>IMG&&(isImg()||isQI())?`<defs><image id="uimg" width="1" heigh
 function pageSvg(pg,ff){const s=S,cells=pg.cells.filter(c=>!c.skip),f=v=>+v.toFixed(3),dash=s.borderStyle==='dashed'?` stroke-dasharray="${s.bw*3} ${s.bw*2}"`:'';
  let r=`<rect width="${s.pageW}" height="${s.pageH}" fill="#fff"/>`;
  r+=cells.map(c=>`<rect x="${f(c.x)}" y="${f(c.y)}" width="${f(c.w)}" height="${f(c.h)}" fill="${s.labelBg}"/>`).join('')+cells.map(c=>`<rect x="${f(c.q.x)}" y="${f(c.q.y)}" width="${f(c.q.s)}" height="${f(c.q.s)}" fill="${s.qrBg}"/>`).join('');
- r+=cells.map(c=>codeSvg(c)+`<text transform="translate(${f(c.t.x)} ${f(c.t.y)})${c.t.rot?' rotate(-90)':''}" font-size="${f(c.t.size*PT)}" text-anchor="middle" fill="${s.textColor}" font-family="${ff}" font-weight="${s.bold?700:400}">${esc(c.t.str)}</text>`).join('');
+ r+=cells.map(c=>codeSvg(c)+`<text transform="translate(${f(c.t.x)} ${f(c.t.y)})${c.t.rot?' rotate(-90)':''}" font-size="${f(c.t.size*PT)}" text-anchor="middle" fill="${s.textColor}" font-family="${ff}" font-weight="${fwOf(s.font)}">${esc(c.t.str)}</text>`).join('');
  if(s.borderStyle!=='off')r+=cells.map(c=>`<rect x="${f(c.x+s.bw/2)}" y="${f(c.y+s.bw/2)}" width="${f(c.w-s.bw)}" height="${f(c.h-s.bw)}" fill="none" stroke="${s.borderColor}" stroke-width="${s.bw}"${dash}/>`).join('');
  if(s.printGuides)r+=guides(s).map(p=>`<path d="M${p.map(q=>f(q[0])+' '+f(q[1])).join('L')}" fill="none" stroke="${s.gColor}" stroke-width="${s.gW}" opacity="${s.gOp}"${dashAttr(s.gDash)}/>`).join('');
  return r}
-function svgDoc(pages){const s=S,W=s.pageW,H=s.pageH,G=10,ff=`'${esc(FONTS[s.font][0])}',Arial,sans-serif`,oy=i=>i*(H+G);
+function svgDoc(pages){const s=S,W=s.pageW,H=s.pageH,G=10,ff=`'${esc(FONTS[s.font][0])}',${fbk(s.font)}`,oy=i=>i*(H+G);
  // Багатосторінковість Inkscape 1.2+: перша сторінка = корінь SVG, усі сторінки описані як <inkscape:page> у namedview; кожна сторінка ще й шар
  return`<?xml version="1.0" encoding="UTF-8"?>\n<!-- QR2A4 — https://github.com/slovjinika/QR2A4/ -->\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}" inkscape:version="1.2">`
  +`<sodipodi:namedview id="namedview1" inkscape:document-units="mm" inkscape:pagecheckerboard="0">${pages.map((_,i)=>`<inkscape:page x="0" y="${oy(i)}" width="${W}" height="${H}" id="page${i+1}" inkscape:label="${i+1}" margin="0" bleed="0"/>`).join('')}</sodipodi:namedview>`
  +svgDefs()+pages.map((pg,i)=>`<g id="layer${i+1}" inkscape:groupmode="layer" inkscape:label="${i+1}"${i?` transform="translate(0 ${oy(i)})"`:''}>${pageSvg(pg,ff)}</g>`).join('')+'</svg>'}
 /* ---------- Друк: усі сторінки (а не лише активна в перегляді) ---------- */
-function buildPrint(){const s=S,lay=calculateLayout(s,items,mPrev),ff=`QF-${s.font}-${+s.bold},Arial,sans-serif`,u=x=>x.replace(/uimg/g,'pimg');
+function buildPrint(){const s=S,lay=calculateLayout(s,items,mPrev),ff=`QF-${s.font}-${fwOf(s.font)},${fbk(s.font)}`,u=x=>x.replace(/uimg/g,'pimg');
  let a=$('#printArea'),st=$('#pgSt');
  if(!a){a=document.createElement('div');a.id='printArea';document.body.append(a)}
  if(!st){st=document.createElement('style');st.id='pgSt';document.head.append(st)}
@@ -2094,7 +2106,7 @@ function odgDoc(lay){const s=S,fam=esc(FONTS[s.font][0]),E=new TextEncoder(),f=v
   +gs('gI','draw:stroke="none" draw:fill="none"')
   +gs('gT','draw:stroke="none" draw:fill="none" draw:auto-grow-height="false" draw:auto-grow-width="false" draw:textarea-vertical-align="top" fo:padding-top="0mm" fo:padding-bottom="0mm" fo:padding-left="0mm" fo:padding-right="0mm" fo:wrap-option="no-wrap"')
   +'<style:style style:name="pc" style:family="paragraph"><style:paragraph-properties fo:text-align="center" fo:margin-top="0mm" fo:margin-bottom="0mm"/></style:style>'
-  +sizes.map((z,i)=>`<style:style style:name="T${i}" style:family="text"><style:text-properties style:font-name="${fam}" fo:font-size="${+z.toFixed(2)}pt" fo:color="${s.textColor}" fo:font-weight="${s.bold?'bold':'normal'}"/></style:style>`).join('');
+  +sizes.map((z,i)=>`<style:style style:name="T${i}" style:family="text"><style:text-properties style:font-name="${fam}" fo:font-size="${+z.toFixed(2)}pt" fo:color="${s.textColor}" fo:font-weight="${(w=>w===400?'normal':w===700?'bold':w)(fwOf(s.font))}"/></style:style>`).join('');
  const NS='xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink"',X0='<?xml version="1.0" encoding="UTF-8"?>\n',
  content=`${X0}<office:document-content ${NS} office:version="1.3"><office:font-face-decls><style:font-face style:name="${fam}" svg:font-family="'${fam}'"/></office:font-face-decls><office:automatic-styles>${auto}</office:automatic-styles><office:body><office:drawing>${pages}</office:drawing></office:body></office:document-content>`,
  dash=(n,a,b)=>`<draw:stroke-dash draw:name="${n}" draw:style="rect" draw:dots1="1" draw:dots1-length="${f(a)}" draw:distance="${f(b)}"/>`,
@@ -2131,7 +2143,7 @@ $('#symDlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
 $('#symQ').oninput=symGrid;
 const SYMTR={'Згенерувати QR':['Generate QR','QRコードを作成','Generar QR','生成二维码','QR erstellen','Générer un QR'],'QR з емодзі / символом':['QR with emoji / symbol','絵文字・記号入りQR','QR con emoji / símbolo','带表情/符号的二维码','QR mit Emoji / Symbol','QR avec emoji / symbole'],'Обрати символ':['Choose symbol','記号を選択','Elegir símbolo','选择符号','Symbol wählen','Choisir un symbole'],'Колір символа':['Symbol color','記号の色','Color del símbolo','符号颜色','Symbolfarbe','Couleur du symbole'],'Найвживаніші':['Most used','よく使う記号','Más usados','最常用','Meistgenutzt','Les plus utilisés'],'Пошук англійською: heart, car…':['Search: heart, car…','英語で検索: heart, car…','Buscar en inglés: heart, car…','用英语搜索：heart, car…','Auf Englisch suchen: heart, car…','Recherche en anglais : heart, car…'],[SYMERR]:['Could not load. Check your internet connection.','読み込めません。接続を確認してください。','No se pudo cargar. Revisa tu conexión.','加载失败，请检查网络。','Laden fehlgeschlagen. Internet prüfen.','Échec du chargement. Vérifiez la connexion.']};
 for(const[k,[en,...o]]of Object.entries(SYMTR)){EN[k]=en;X[k]=o}
-const NEWTR={'Завантажити':['Download','ダウンロード','Descargar','下载','Herunterladen','Télécharger'],'Друк / зберегти PDF':['Print / save as PDF','印刷 / PDFで保存','Imprimir / guardar como PDF','打印 / 另存为 PDF','Drucken / als PDF speichern','Imprimer / enregistrer en PDF'],'Редактор стікерів':['Sticker editor','ステッカーエディター','Editor de pegatinas','贴纸编辑器','Sticker-Editor','Éditeur d’autocollants'],'Інші інструменти:':['Other tools:','その他のツール:','Otras herramientas:','其他工具：','Weitere Tools:','Autres outils :'],'Змінювати розміри перетягуванням у перегляді':['Resize by dragging in the preview','プレビュー上のドラッグでサイズ変更','Cambiar tamaños arrastrando en la vista previa','在预览中拖动调整尺寸','Größen per Ziehen in der Vorschau ändern','Redimensionner par glisser dans l’aperçu'],'Відступ крайніх ліній від краю (мм)':['Edge lines inset from the paper edge (mm)','端の線の内側へのオフセット（mm）','Sangría de las líneas de borde (mm)','边缘线向内偏移 (毫米)','Abstand der Randlinien vom Rand (mm)','Retrait des lignes de bord (mm)'],'мм':['mm','mm','mm','毫米','mm','mm']};
+const NEWTR={'Завантажити':['Download','ダウンロード','Descargar','下载','Herunterladen','Télécharger'],'Друк / зберегти PDF':['Print / save as PDF','印刷 / PDFで保存','Imprimir / guardar como PDF','打印 / 另存为 PDF','Drucken / als PDF speichern','Imprimer / enregistrer en PDF'],'Редактор стікерів':['Sticker editor','ステッカーエディター','Editor de pegatinas','贴纸编辑器','Sticker-Editor','Éditeur d’autocollants'],'Інші інструменти:':['Other tools:','その他のツール:','Otras herramientas:','其他工具：','Weitere Tools:','Autres outils :'],'Змінювати розміри перетягуванням у перегляді':['Resize by dragging in the preview','プレビュー上のドラッグでサイズ変更','Cambiar tamaños arrastrando en la vista previa','在预览中拖动调整尺寸','Größen per Ziehen in der Vorschau ändern','Redimensionner par glisser dans l’aperçu'],'Відступ крайніх ліній від краю (мм)':['Edge lines inset from the paper edge (mm)','端の線の内側へのオフセット（mm）','Sangría de las líneas de borde (mm)','边缘线向内偏移 (毫米)','Abstand der Randlinien vom Rand (mm)','Retrait des lignes de bord (mm)'],'Жирність шрифта':['Font weight','フォントの太さ','Grosor de la fuente','字重','Schriftstärke','Graisse de la police'],'мм':['mm','mm','mm','毫米','mm','mm']};
 for(const[k,[en,...o]]of Object.entries(NEWTR)){EN[k]=en;X[k]=o}
 update();applyLang();loadFont().catch(()=>{});
 // caching: sw.js (next to index.html) caches the page, jsPDF and fonts for fast / offline starts; works only over https

@@ -132,9 +132,9 @@ const fwOf=k=>{const ws=FSPEC[k]?FSPEC[k].ws:[400,700],w=+S.fw||400;return ws.re
  fontUrl=(k,w)=>FSPEC[k]?FSPEC[k].u(w):FONTS[k][w>=600?2:1],
  fbk=k=>/Mono/.test(FONTS[k][0])?'monospace':/Serif|Literata/.test(FONTS[k][0])?'serif':'sans-serif';
 const FIELDS={
- d:[['useRange','Діапазон','c'],['from','Від','n'],['to','До','n'],['step','Крок','n'],['pad','Довжина з нулями (0001 → 4)','n'],['prefix','Префікс','t'],['suffix','Суфікс','t'],
+ d:[['useRange','Діапазон','c'],['from','Від','n'],['to','До','n'],['step','Крок','n'],['pad','Довжина з нулями (0001 → 4)','n'],['prefix','Префікс','t'],['suffix','Суфікс','t'],['pgInfo','','m'],['fillPg','Заповнити сторінку до кінця','b'],['fillNx','Заповнити ще наступну сторінку','b'],
   ['useList','Власний список','c'],['list','Значення, кожне з нового рядка','a'],['file','Додати з .txt / .csv','f'],['fileHint','Колонки у файлі розділяйте символом ; або комою (або Tab); у списку вище — клавішею Tab. Приклад рядка: A001;Ноутбук Dell — тут {1} = A001, {2} = Ноутбук Dell.','q'],['copies','Копій кожної етикетки','n'],['codeType','Тип коду','s',['qr','qrimg','qrsym','mqr','dm','img']],['imgUp','Завантажити зображення','u'],['symPick','','y'],['symColor','Колір символа','k'],['logoPct','Розмір зображення в центрі (% від QR)','n'],['ecc','Корекція помилок QR','s',['L','M','Q','H']],['mqrEcc','Корекція помилок Micro QR','s',['L','M','Q']],['quiet','Тиха зона навколо коду (модулів)','n'],['hint','Data Matrix: корекція помилок (Ріда–Соломона, ECC200) вбудована й не налаштовується.','h'],
-  ['qrFmt','Вміст QR ({v} = значення)','t','w'],['txtFmt','Текст під QR ({v})','t','w'],['fmtHint','Поля можна лишити порожніми: тоді QR бере першу колонку ({1}), а підпис під ним — другу ({2}), якщо її немає — першу. Щоб змінити, впишіть свої {1}, {2}, {3}… або {v}.','q'],['colInfo','','m'],['rstd','Скинути налаштування за замовчуванням','b']],
+  ['qrFmt','Вміст QR ({v} = значення)','t','w'],['txtFmt','Текст під QR ({v}; \\n — новий рядок)','t','w'],['fmtHint','Поля можна лишити порожніми: тоді QR бере першу колонку ({1}), а підпис під ним — другу ({2}), якщо її немає — першу. Щоб змінити, впишіть свої {1}, {2}, {3}… або {v}.','q'],['colInfo','','m'],['rstd','Скинути налаштування за замовчуванням','b']],
  g:[['smart','Розумний режим (автовиправлення значень)','c'],['smartHint','Ручний режим (за замовчуванням) — значення залишаються такими, як ви їх ввели. Розумний режим підлаштовує сітку під формат і орієнтацію аркуша та підбирає тип коду за розміром етикетки.','q'],['minMod','Мін. розмір модуля коду (мм)','n'],['smartLog','','m'],['preset','','p'],['stW','Етикетка, ширина (мм)','n'],['stH','Етикетка, висота (мм)','n'],['cols','Колонок у блоці','n'],['rows','Рядків у блоці','n'],['rotate','Повернути етикетку на 90°','c'],
   ['blockW','Блок, ширина (мм)','n'],['blockH','Блок, висота (мм)','n'],['blocksX','Блоків по X','n'],['blocksY','Блоків по Y','n'],
   ['gapX','Проміжок X (мм)','n'],['gapY','Проміжок Y (мм)','n'],['order','Порядок нумерації','s',['rows','rowsR','snake','cols','colsB','rot']],['mMode','Вирівнювання блоку','s',['edge','center']],
@@ -203,6 +203,7 @@ function cellPos(s,bx,by,sx,sy){ // верхній лівий кут комір�
  const cw=s.rotate?s.stH:s.stW,ch=s.rotate?s.stW:s.stH,gw=cw*s.cols+s.gapX*(s.cols-1),gh=ch*s.rows+s.gapY*(s.rows-1);
  const mx=s.mMode==='edge'?(bx===0?s.blockW-gw-s.mX:s.mX):(s.blockW-gw)/2,my=s.mY==null?(s.blockH-gh)/2:s.mY;
  return[bx*s.blockW+mx+sx*(cw+s.gapX)+s.offX,by*s.blockH+my+sy*(ch+s.gapY)-([s.r1,s.r2,s.r3][by]||0)+s.offY,cw,ch]}
+const LH=1.15; // міжрядковий інтервал багаторядкового тексту (× розмір шрифта)
 function calculateLayout(s,items,measure){
  const cw=s.rotate?s.stH:s.stW,ch=s.rotate?s.stW:s.stH,gw=cw*s.cols+s.gapX*(s.cols-1),gh=ch*s.rows+s.gapY*(s.rows-1);
  const perB=s.cols*s.rows,per=s.blocksX*s.blocksY*perB,off=Math.max(0,s.offset|0),total=off+items.length;
@@ -217,9 +218,10 @@ function calculateLayout(s,items,measure){
    const it=items[slot-off]; c.qr=it.qr;
    // локальна система (QR зверху, текст знизу) → поворот на 90° проти годинникової
    c.q=s.rotate?{x:x+b+s.qrPad,y:y+s.stW-((s.stW-Q)/2+Q),s:Q}:{x:x+(s.stW-Q)/2,y:y+b+s.qrPad,s:Q};
-   let size=s.pt,w=measure(it.txt,size);const max=s.stW-2*b-1;
-   if(w>max)size=Math.max(s.minPt,size*max/w);
-   const bl=qz+th/2+.355*size*PT+s.txtShift;c.t=s.rotate?{str:it.txt,size,x:x+bl,y:y+s.stW/2,rot:1}:{str:it.txt,size,x:x+s.stW/2,y:y+bl,rot:0};
+   const ls=it.txt.split('\n'),n=ls.length,max=s.stW-2*b-1;let size=s.pt;const w=Math.max(...ls.map(l=>measure(l,size)));
+    if(w>max)size=Math.max(s.minPt,size*max/w);
+    if(n>1){const hs=th/(((n-1)*LH+.93)*PT);if(size>hs)size=Math.max(s.minPt,hs)} // кілька рядків мають вміститися у зону тексту
+    const fs=size*PT,bl=qz+th/2+.355*fs+s.txtShift-(n-1)*LH*fs/2;c.t=s.rotate?{str:it.txt,size,x:x+bl,y:y+s.stW/2,rot:1}:{str:it.txt,size,x:x+s.stW/2,y:y+bl,rot:0};
   }
   pages[Math.floor(slot/per)].cells.push(c);
  }
@@ -230,7 +232,7 @@ function buildItems(s){
  if(s.useRange){const st=Math.max(1,+s.step||1);for(let i=+s.from;i<=+s.to&&v.length<50000;i+=st)v.push([(s.prefix||'')+String(i).padStart(s.pad|0,'0')+(s.suffix||'')])}
  if(s.useList)s.list.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>v.push(mu?x.split(/[\t;,]/).map(c=>c.trim().replace(/^"|"$/g,'')):x.split('\t').map(c=>c.trim())));
  const n=Math.max(1,s.copies|0),o=[];
- for(const x of v)for(let i=0;i<n;i++)o.push({qr:f(s.qrFmt||'{1}',x),txt:f(s.txtFmt||(x[1]?'{2}':'{1}'),x)});
+ for(const x of v)for(let i=0;i<n;i++)o.push({qr:f(s.qrFmt||'{1}',x),txt:f(s.txtFmt||(x[1]?'{2}':'{1}'),x).replace(/\\n/g,'\n')});
  return o;
 }
 /* Micro QR + Data Matrix encoders: from the user's offline example (datamatrix-microqr.html), no CDN */
@@ -1764,7 +1766,10 @@ const mPrev=(t,pt)=>{const w=fwOf(S.font);cv.font=`${w} 100px QF-${S.font}-${w},
 /* ---------- Зміна розмірів перетягуванням у перегляді ---------- */
 let DRG=null,SEL=null; // SEL = вибраний елемент стікера: QR або текст
 const selCell=()=>{const g=SEL&&SEL.p===cur&&L&&L.pages[cur],c=g&&g.cells[SEL.i];return c&&!c.skip?c:null};
-const tbox=c=>{const t=c.t,fs=t.size*PT,w=mPrev(t.str,t.size);return t.rot?[t.x-.8*fs,t.y-w/2,1.02*fs,w]:[t.x-w/2,t.y-.8*fs,w,1.02*fs]}; // рамка тексту (мм)
+function txtEl(c,ff,fw,fill,f=v=>v){const t=c.t,ls=t.str.split('\n'),lh=t.size*PT*LH; // <text> з рядками-tspan; ось y локальна, тож однаково для повернутого тексту
+ return`<text transform="translate(${f(t.x)} ${f(t.y)})${t.rot?' rotate(-90)':''}" font-size="${f(t.size*PT)}" text-anchor="middle" fill="${fill}" font-family="${ff}" font-weight="${fw}">${ls.length>1?ls.map((l,i)=>`<tspan x="0" y="${f(i*lh)}">${esc(l)}</tspan>`).join(''):esc(t.str)}</text>`}
+const maxW=(str,pt)=>Math.max(...str.split('\n').map(l=>mPrev(l,pt)));
+const tbox=c=>{const t=c.t,fs=t.size*PT,w=maxW(t.str,t.size),e=(t.str.split('\n').length-1)*LH*fs;return t.rot?[t.x-.8*fs,t.y-w/2,1.02*fs+e,w]:[t.x-w/2,t.y-.8*fs,w,1.02*fs+e]}; // рамка тексту (мм)
 function pvHandles(){const s=S,kx=s.rotate?'stH':'stW',ky=s.rotate?'stW':'stH',
  P=(o,sx,sy)=>cellPos(Object.assign({},s,o),0,0,sx,sy),R=(o,sx,sy)=>{const p=P(o,sx,sy);return p[0]+p[2]},B=(o,sx,sy)=>{const p=P(o,sx,sy);return p[1]+p[3]},
  E=(key,f)=>{const a=f(s[key]);return{p:a,k:f(s[key]+1)-a}}, // позиція краю та його швидкість відносно параметра (розкладка лінійна)
@@ -1778,7 +1783,7 @@ function pvHandles(){const s=S,kx=s.rotate?'stH':'stW',ky=s.rotate?'stW':'stH',
  if(sc&&SEL.k==='qr'){const q0=sc.q.s,Qb=q0/(+s.qrScale||1); // розмір QR: тягнемо кут, зміна по «вертикалі» стікера (як у прикладі)
   o.push({id:'qr',cls:'hq',x:sc.q.x+sc.q.s,y:s.rotate?sc.q.y:sc.q.y+sc.q.s,cur:'nwse-resize',ap:d=>{S.qrScale=Math.min(3,Math.max(.2,Math.round((q0+d)/Qb*100)/100))}})}
  if(sc&&SEL.k==='tx'){const b=tbox(sc),p0=sc.t.size; // розмір шрифта: 1 мм руху = 2,835 pt
-  o.push({id:'tx',cls:'ht',x:b[0]+b[2],y:s.rotate?b[1]:b[1]+b[3],cur:'nwse-resize',ap:d=>{S.pt=Math.max(3,Math.min(Math.round((p0+d*2.835)*2)/2,Math.floor((s.stW-2*s.bw-1)/(mPrev(sc.t.str,1)||1e-9)*2)/2))}})} // не більше, ніж вміщується по довжині (далі текст усе одно стискається)
+  o.push({id:'tx',cls:'ht',x:b[0]+b[2],y:s.rotate?b[1]:b[1]+b[3],cur:'nwse-resize',ap:d=>{S.pt=Math.max(3,Math.min(Math.round((p0+d*2.835)*2)/2,Math.floor((s.stW-2*s.bw-1)/(maxW(sc.t.str,1)||1e-9)*2)/2))}})} // не більше, ніж вміщується по довжині (далі текст усе одно стискається)
  return o}
 const pvLabel=id=>id==='qr'?`${t('Масштаб QR')}: ${S.qrScale}`:id==='tx'?`${S.pt} pt`:id==='gx'?`${t('Проміжок X (мм)')}: ${S.gapX}`:id==='gy'?`${t('Проміжок Y (мм)')}: ${S.gapY}`:`${S.stW} × ${S.stH} ${t('мм')}`;
 function pvSvg(){if(!S.editPv)return'';const hs=pvHandles(),d=DRG&&hs.find(h=>h.id===DRG.id);
@@ -1801,7 +1806,7 @@ function svgPage(pg){
   lF.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="${S.labelBg}"/>`);
   if(S.borderStyle!=='off')lK.push(`<rect x="${c.x+S.bw/2}" y="${c.y+S.bw/2}" width="${c.w-S.bw}" height="${c.h-S.bw}" fill="none" stroke="${S.borderColor}" stroke-width="${S.bw}"${dash}/>`);
   lB.push(`<rect x="${c.q.x}" y="${c.q.y}" width="${c.q.s}" height="${c.q.s}" fill="${S.qrBg}"/>`);
-  lQ.push(`${codeSvg(c)}<text transform="translate(${c.t.x} ${c.t.y})${c.t.rot?' rotate(-90)':''}" font-size="${c.t.size*PT}" text-anchor="middle" fill="${S.textColor}" font-family="QF-${S.font}-${fwOf(S.font)},${fbk(S.font)}" font-weight="${fwOf(S.font)}">${esc(c.t.str)}</text>`);
+  lQ.push(`${codeSvg(c)}${txtEl(c,`QF-${S.font}-${fwOf(S.font)},${fbk(S.font)}`,fwOf(S.font),S.textColor)}`);
   if(c.out||(!isImg()&&!qrRuns(c.qr)))lO.push(`<rect x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" fill="rgba(220,38,38,.3)" stroke="#dc2626" stroke-width=".4"/>`);
  }
  r+=lF.join('')+lB.join('')+lQ.join('')+lK.join('')+lO.join('');
@@ -1811,7 +1816,7 @@ function svgPage(pg){
 }
 function update(){syncSym();
  if(S.smart){if(smartCode()){const sel=document.querySelector('[data-k=codeType]');if(sel)sel.value=S.codeType;vis();save()}showSmartLog()}
- items=buildItems(S);colInfo();L=calculateLayout(S,items,mPrev);cur=Math.min(cur,L.pages.length-1);draw();
+ items=buildItems(S);colInfo();L=calculateLayout(S,items,mPrev);cur=Math.min(cur,L.pages.length-1);pgInfo();draw();
  $('#cnt').textContent=t('%1 етикеток · %2 арк.',items.length,items.length||S.offset?L.pages.length:0);
  smartCodeUI();
 }
@@ -1977,6 +1982,7 @@ $('#panes').addEventListener('click',e=>{
  if(e.target.id==='upd'){const v=$('#pre').value;if(v[0]!=='c'){alert(t('Спочатку оберіть свій пресет у списку «Мої пресети».'));return}
   const c=custom(),o={};layoutKeys.concat(['textColor','qrColor','qrBg','labelBg','borderColor']).forEach(x=>o[x]=S[x]);c[v.slice(2)]=o;localStorage.setItem('qr2a4.p',JSON.stringify(c));presets();$('#pre').value=v}
  if(RP[e.target.id])resetSection(e.target.id);
+ if(e.target.id==='fillPg')fillRange(false);if(e.target.id==='fillNx')fillRange(true);
  if(e.target.id==='imgDel')clearImg();
  if(e.target.id==='ex'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'QR2A4',v:1,settings:S,presets:custom()},null,1)],{type:'application/json'}));a.download=`qr2a4-settings_${ts()}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),999)}
  if(e.target.id==='im')$('#jf').click();
@@ -2033,7 +2039,7 @@ async function makePDF(test){
     if(vp){for(const [x,y,w,h] of qrRects(c)){doc.moveTo(x,y);doc.lineTo(x+w,y);doc.lineTo(x+w,y+h);doc.lineTo(x,y+h);doc.close()}doc.fill()}
     else for(const [x,y,w,h] of qrRects(c))doc.rect(x,y,w,h,'F')}
     if(qi){const sd=logoSide(c),{dw,dh,cx,cy}=imgBox(c,sd);if(S.rotate)doc.addImage(imgData,imgFmt,cx-dh/2,cy-dw/2,dh,dw,imgAlias,'FAST');else doc.addImage(imgData,imgFmt,cx-dw/2,cy-dh/2,dw,dh,imgAlias,'FAST')}
-    doc.setFontSize(c.t.size);const tw=doc.getTextWidth(c.t.str);if(c.t.rot)doc.text(c.t.str,c.t.x,c.t.y+tw/2,{angle:90});else doc.text(c.t.str,c.t.x-tw/2,c.t.y);
+    doc.setFontSize(c.t.size);c.t.str.split('\n').forEach((ln,i)=>{const tw=doc.getTextWidth(ln),d=i*c.t.size*PT*LH;if(c.t.rot)doc.text(ln,c.t.x+d,c.t.y+tw/2,{angle:90});else doc.text(ln,c.t.x-tw/2,c.t.y+d)});
     if(++done%25===0){set(5+95*done/total);await new Promise(r=>setTimeout(r))}
    }
    if(s.borderStyle!=='off'){doc.setLineWidth(s.bw);doc.setLineDashPattern(s.borderStyle==='dashed'?[s.bw*3,s.bw*2]:[],0);cells.forEach(c=>doc.rect(c.x+s.bw/2,c.y+s.bw/2,c.w-s.bw,c.h-s.bw,'S'))}
@@ -2048,7 +2054,7 @@ const svgDefs=()=>IMG&&(isImg()||isQI())?`<defs><image id="uimg" width="1" heigh
 function pageSvg(pg,ff){const s=S,cells=pg.cells.filter(c=>!c.skip),f=v=>+v.toFixed(3),dash=s.borderStyle==='dashed'?` stroke-dasharray="${s.bw*3} ${s.bw*2}"`:'';
  let r=`<rect width="${s.pageW}" height="${s.pageH}" fill="#fff"/>`;
  r+=cells.map(c=>`<rect x="${f(c.x)}" y="${f(c.y)}" width="${f(c.w)}" height="${f(c.h)}" fill="${s.labelBg}"/>`).join('')+cells.map(c=>`<rect x="${f(c.q.x)}" y="${f(c.q.y)}" width="${f(c.q.s)}" height="${f(c.q.s)}" fill="${s.qrBg}"/>`).join('');
- r+=cells.map(c=>codeSvg(c)+`<text transform="translate(${f(c.t.x)} ${f(c.t.y)})${c.t.rot?' rotate(-90)':''}" font-size="${f(c.t.size*PT)}" text-anchor="middle" fill="${s.textColor}" font-family="${ff}" font-weight="${fwOf(s.font)}">${esc(c.t.str)}</text>`).join('');
+ r+=cells.map(c=>codeSvg(c)+txtEl(c,ff,fwOf(s.font),s.textColor,f)).join('');
  if(s.borderStyle!=='off')r+=cells.map(c=>`<rect x="${f(c.x+s.bw/2)}" y="${f(c.y+s.bw/2)}" width="${f(c.w-s.bw)}" height="${f(c.h-s.bw)}" fill="none" stroke="${s.borderColor}" stroke-width="${s.bw}"${dash}/>`).join('');
  if(s.printGuides)r+=guides(s).map(p=>`<path d="M${p.map(q=>f(q[0])+' '+f(q[1])).join('L')}" fill="none" stroke="${s.gColor}" stroke-width="${s.gW}" opacity="${s.gOp}"${dashAttr(s.gDash)}/>`).join('');
  return r}
@@ -2084,10 +2090,11 @@ function odgDoc(lay){const s=S,fam=esc(FONTS[s.font][0]),E=new TextEncoder(),f=v
  rect=(n,x,y,w,h)=>`<draw:rect draw:style-name="${n}" ${box(x,y,w,h)}/>`,
  pic=(x,y,w,h)=>`<draw:frame draw:style-name="gI" ${box(x,y,w,h)}><draw:image xlink:href="Pictures/img.${fmt}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`,
  place=(c,sd)=>{const{dw,dh,cx,cy}=imgBox(c,sd);return s.rotate?pic(cx-dh/2,cy-dw/2,dh,dw):pic(cx-dw/2,cy-dh/2,dw,dh)},
- text=c=>{const t=c.t,fs=t.size*PT,H=fs*1.3,as=fs*.95,b=`<draw:text-box><text:p text:style-name="pc"><text:span text:style-name="${sty(t.size)}">${esc(t.str)}</text:span></text:p></draw:text-box></draw:frame>`;
-  if(!t.rot)return`<draw:frame draw:style-name="gT" ${box(t.x-c.w/2,t.y-as,c.w,H)}>`+b;
-  const Ln=c.h,cxp=t.x-(as-H/2),cyp=t.y; // текст повернуто на 90° проти годинникової
-  return`<draw:frame draw:style-name="gT" svg:width="${f(Ln)}" svg:height="${f(H)}" draw:transform="rotate (1.5707963) translate (${f(cxp-H/2)} ${f(cyp+Ln/2)})">`+b};
+ text1=(c,ln,d)=>{const t=c.t,fs=t.size*PT,H=fs*1.3,as=fs*.95,b=`<draw:text-box><text:p text:style-name="pc"><text:span text:style-name="${sty(t.size)}">${esc(ln)}</text:span></text:p></draw:text-box></draw:frame>`;
+  if(!t.rot)return`<draw:frame draw:style-name="gT" ${box(t.x-c.w/2,t.y+d-as,c.w,H)}>`+b;
+  const Ln=c.h,cxp=t.x+d-(as-H/2),cyp=t.y; // текст повернуто на 90° проти годинникової
+  return`<draw:frame draw:style-name="gT" svg:width="${f(Ln)}" svg:height="${f(H)}" draw:transform="rotate (1.5707963) translate (${f(cxp-H/2)} ${f(cyp+Ln/2)})">`+b},
+ text=c=>c.t.str.split('\n').map((ln,i)=>text1(c,ln,i*c.t.size*PT*LH)).join('');
  let pages='';
  lay.pages.forEach((pg,i)=>{const cells=pg.cells.filter(c=>!c.skip);let r='';
   cells.forEach(c=>r+=rect('gF',c.x,c.y,c.w,c.h));cells.forEach(c=>r+=rect('gQB',c.q.x,c.q.y,c.q.s,c.q.s));
@@ -2129,7 +2136,19 @@ async function exportFile(kind){const b=$(kind==='svg'?'#svgB':'#odgB');
  try{b.disabled=true;const lay=await prep(true),n=`qr-labels-${S.paper.toLowerCase()}_${ts()}`;
   if(kind==='svg')dl(new Blob([svgDoc(lay.pages)],{type:'image/svg+xml'}),n+'.svg');else dl(odgDoc(lay),n+'.odg')
  }catch(e){alert(e.message)}finally{b.disabled=false}}
-function colInfo(){const e=$('#colInfo');if(!e)return;const f=items[0],mu=/\{\d+\}/.test((S.qrFmt||'')+(S.txtFmt||''));const sh=f&&(mu||S.useList);e.hidden=!sh;if(sh)e.textContent=t('Перша етикетка: QR = «%1», текст = «%2».',f.qr,f.txt)+(f.txt===''?' ⚠ '+t('Текст порожній: у рядку немає такої колонки. Перевірте роздільник і вимкніть діапазон.'):'')}
+/* ---------- Заповнення сторінки: скільки етикеток вміщується (L.per) і скільки вже є ---------- */
+function rangeCount(){const st=Math.max(1,+S.step||1),a=+S.from,b=+S.to;return b>=a?Math.floor((b-a)/st)+1:0}
+function pgInfo(){const i=$('#pgInfo'),a=$('#fillPg'),n=$('#fillNx');if(!i||!L)return;
+ [i,a,n].forEach(e=>e.hidden=!S.useRange);if(!S.useRange)return;
+ const per=L.per,tot=Math.max(0,S.offset|0)+items.length,last=tot-(Math.max(1,Math.ceil(tot/per))-1)*per;
+ i.textContent=t('На сторінці вміщується %1 етикеток. Остання сторінка: %2 з %3.',per,last,per);a.disabled=tot>0&&tot%per===0}
+function fillRange(next){ // дописує діапазон до кінця сторінки (або ще на одну сторінку)
+ if(!L||!S.useRange)return;const per=L.per,cp=Math.max(1,S.copies|0),st=Math.max(1,+S.step||1),off=Math.max(0,S.offset|0),
+  lc=S.useList?S.list.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).length:0,cur=off+(rangeCount()+lc)*cp;
+ let target=Math.max(per,Math.ceil(cur/per)*per);if(next)target+=per;
+ const r=Math.floor((target-off)/cp)-lc;if(r<1)return;
+ S.to=(+S.from)+(r-1)*st;fill();later()}
+function colInfo(){const e=$('#colInfo');if(!e)return;const f=items[0],mu=/\{\d+\}/.test((S.qrFmt||'')+(S.txtFmt||''));const sh=f&&(mu||S.useList);e.hidden=!sh;if(sh)e.textContent=t('Перша етикетка: QR = «%1», текст = «%2».',f.qr,f.txt.replace(/\n/g,' ↵ '))+(f.txt===''?' ⚠ '+t('Текст порожній: у рядку немає такої колонки. Перевірте роздільник і вимкніть діапазон.'):'')}
 $('#vw').onclick=()=>{document.body.classList.toggle('pv');draw()};$('#pdf').onclick=()=>makePDF(false);$('#svgB').onclick=()=>exportFile('svg');$('#odgB').onclick=()=>exportFile('odg');$('#prn').onclick=async()=>{try{await prep(false)}catch(e){alert(e.message);return}print()};
 applyTheme();presets();fill();$('#pre').value=localStorage.getItem('qr2a4.s')?'':'b:'+Object.keys(PRESETS)[0];
 document.body.insertAdjacentHTML('beforeend','<dialog id="symDlg"><div class="row"><button type="button" class="sm" data-f="e">Noto Emoji</button><button type="button" class="sm" data-f="m">Material Symbols</button><button type="button" class="sm" data-f="f">Material Symbols Fill</button><button type="button" class="sm" data-f="s">Noto Sans Symbols</button><button type="button" class="sm" aria-label="✕">✕</button></div><input type="search" id="symQ"><div id="symTop"></div><div class="hint" id="symErr"></div><div id="symGrid" class="syms"></div></dialog>');
@@ -2143,7 +2162,7 @@ $('#symDlg').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
 $('#symQ').oninput=symGrid;
 const SYMTR={'Згенерувати QR':['Generate QR','QRコードを作成','Generar QR','生成二维码','QR erstellen','Générer un QR'],'QR з емодзі / символом':['QR with emoji / symbol','絵文字・記号入りQR','QR con emoji / símbolo','带表情/符号的二维码','QR mit Emoji / Symbol','QR avec emoji / symbole'],'Обрати символ':['Choose symbol','記号を選択','Elegir símbolo','选择符号','Symbol wählen','Choisir un symbole'],'Колір символа':['Symbol color','記号の色','Color del símbolo','符号颜色','Symbolfarbe','Couleur du symbole'],'Найвживаніші':['Most used','よく使う記号','Más usados','最常用','Meistgenutzt','Les plus utilisés'],'Пошук англійською: heart, car…':['Search: heart, car…','英語で検索: heart, car…','Buscar en inglés: heart, car…','用英语搜索：heart, car…','Auf Englisch suchen: heart, car…','Recherche en anglais : heart, car…'],[SYMERR]:['Could not load. Check your internet connection.','読み込めません。接続を確認してください。','No se pudo cargar. Revisa tu conexión.','加载失败，请检查网络。','Laden fehlgeschlagen. Internet prüfen.','Échec du chargement. Vérifiez la connexion.']};
 for(const[k,[en,...o]]of Object.entries(SYMTR)){EN[k]=en;X[k]=o}
-const NEWTR={'Завантажити':['Download','ダウンロード','Descargar','下载','Herunterladen','Télécharger'],'Друк / зберегти PDF':['Print / save as PDF','印刷 / PDFで保存','Imprimir / guardar como PDF','打印 / 另存为 PDF','Drucken / als PDF speichern','Imprimer / enregistrer en PDF'],'Редактор стікерів':['Sticker editor','ステッカーエディター','Editor de pegatinas','贴纸编辑器','Sticker-Editor','Éditeur d’autocollants'],'Інші інструменти:':['Other tools:','その他のツール:','Otras herramientas:','其他工具：','Weitere Tools:','Autres outils :'],'Змінювати розміри перетягуванням у перегляді':['Resize by dragging in the preview','プレビュー上のドラッグでサイズ変更','Cambiar tamaños arrastrando en la vista previa','在预览中拖动调整尺寸','Größen per Ziehen in der Vorschau ändern','Redimensionner par glisser dans l’aperçu'],'Відступ крайніх ліній від краю (мм)':['Edge lines inset from the paper edge (mm)','端の線の内側へのオフセット（mm）','Sangría de las líneas de borde (mm)','边缘线向内偏移 (毫米)','Abstand der Randlinien vom Rand (mm)','Retrait des lignes de bord (mm)'],'Жирність шрифта':['Font weight','フォントの太さ','Grosor de la fuente','字重','Schriftstärke','Graisse de la police'],'мм':['mm','mm','mm','毫米','mm','mm']};
+const NEWTR={'Завантажити':['Download','ダウンロード','Descargar','下载','Herunterladen','Télécharger'],'Друк / зберегти PDF':['Print / save as PDF','印刷 / PDFで保存','Imprimir / guardar como PDF','打印 / 另存为 PDF','Drucken / als PDF speichern','Imprimer / enregistrer en PDF'],'Редактор стікерів':['Sticker editor','ステッカーエディター','Editor de pegatinas','贴纸编辑器','Sticker-Editor','Éditeur d’autocollants'],'Інші інструменти:':['Other tools:','その他のツール:','Otras herramientas:','其他工具：','Weitere Tools:','Autres outils :'],'Змінювати розміри перетягуванням у перегляді':['Resize by dragging in the preview','プレビュー上のドラッグでサイズ変更','Cambiar tamaños arrastrando en la vista previa','在预览中拖动调整尺寸','Größen per Ziehen in der Vorschau ändern','Redimensionner par glisser dans l’aperçu'],'Відступ крайніх ліній від краю (мм)':['Edge lines inset from the paper edge (mm)','端の線の内側へのオフセット（mm）','Sangría de las líneas de borde (mm)','边缘线向内偏移 (毫米)','Abstand der Randlinien vom Rand (mm)','Retrait des lignes de bord (mm)'],'Текст під QR ({v}; \\n — новий рядок)':['Text under QR ({v}; \\n = new line)','QR下のテキスト（{v}、\\n = 改行）','Texto bajo el QR ({v}; \\n = nueva línea)','二维码下方文字（{v}；\\n = 换行）','Text unter dem QR ({v}; \\n = neue Zeile)','Texte sous le QR ({v} ; \\n = nouvelle ligne)'],'Заповнити сторінку до кінця':['Fill the page to the end','ページの最後まで埋める','Rellenar la página hasta el final','填满当前页','Seite bis zum Ende füllen','Remplir la page jusqu’au bout'],'Заповнити ще наступну сторінку':['Fill one more page','次のページも埋める','Rellenar una página más','再填满下一页','Noch eine Seite füllen','Remplir une page de plus'],'На сторінці вміщується %1 етикеток. Остання сторінка: %2 з %3.':['%1 labels fit on a page. Last page: %2 of %3.','1ページに%1枚入ります。最後のページ：%2/%3','Caben %1 etiquetas por página. Última página: %2 de %3.','每页可放 %1 个标签。最后一页：%2/%3','Pro Seite passen %1 Etiketten. Letzte Seite: %2 von %3.','%1 étiquettes par page. Dernière page : %2 sur %3.'],'Жирність шрифта':['Font weight','フォントの太さ','Grosor de la fuente','字重','Schriftstärke','Graisse de la police'],'мм':['mm','mm','mm','毫米','mm','mm']};
 for(const[k,[en,...o]]of Object.entries(NEWTR)){EN[k]=en;X[k]=o}
 update();applyLang();loadFont().catch(()=>{});
 // caching: sw.js (next to index.html) caches the page, jsPDF and fonts for fast / offline starts; works only over https

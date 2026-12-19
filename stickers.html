@@ -271,9 +271,11 @@ async function scene(){
     if(bg)P.push({k:'r',...b,fill:bg});
     if(k=='ih'){const im=el.querySelector('img'),ir=im.getBoundingClientRect(),nw=im.naturalWidth||1,nh=im.naturalHeight||1,sc=Math.min(ir.width/nw,ir.height/nh),w=nw*sc,h=nh*sc,png=await toPng(it.img,1600);
      if(png)P.push({k:'i',...pl({left:ir.left+(ir.width-w)/2,top:ir.top+(ir.height-h)/2,width:w,height:h}),png})}
-    else if(k=='is'){const K=24,w=b.w*K,h=b.h*K,c2=document.createElement('canvas');c2.width=Math.max(1,Math.round(w));c2.height=Math.max(1,Math.round(h));
-     const x=c2.getContext('2d'),fnt=`${px/MM*K}px ${cs.fontFamily}`;await document.fonts.load(fnt,it.ico);x.font=fnt;x.fillStyle=v('ic');x.textAlign='center';x.textBaseline='middle';x.fillText(it.ico,w/2,h/2);
-     P.push({k:'i',...b,png:c2.toDataURL('image/png')})}
+    else if(k=='is'){const K=24,pd=b.h*.5,w=(b.w+2*pd)*K,h=(b.h+2*pd)*K,c2=document.createElement('canvas');c2.width=Math.max(1,Math.round(w));c2.height=Math.max(1,Math.round(h));
+     const x=c2.getContext('2d'),fnt=`${px/MM*K}px ${cs.fontFamily}`;await document.fonts.load(fnt,it.ico);x.font=fnt;x.fillStyle=v('ic');x.textAlign='center';x.textBaseline='alphabetic';
+     const m=x.measureText(it.ico),a=m.fontBoundingBoxAscent,d=m.fontBoundingBoxDescent;
+     if(a==null){x.textBaseline='middle';x.fillText(it.ico,w/2,h/2)}else x.fillText(it.ico,w/2,pd*K+(b.h*K-(a+d))/2+a);
+     P.push({k:'i',...b,w:b.w+2*pd,h:b.h+2*pd,png:c2.toDataURL('image/png')})}
     else{cv.font=`${cs.fontWeight} ${px}px ${cs.fontFamily}`;const asc=cv.measureText('Hg').fontBoundingBoxAscent||px*.8,mid=r.top+r.height/2;
      P.push({k:'t',...b,fam:cs.fontFamily,pt:px*.75,wt:cs.fontWeight,col:v(k=='tp'?'tc':'cc'),lines:txLines(el.firstChild).map(l=>({s:l.s,y:(l.top+asc-mid)/MM}))})}}}
   if(G.gp&&G.gd)P.push({k:'l',x1:105,y1:0,x2:105,y2:297},{k:'l',x1:0,y1:99,x2:210,y2:99},{k:'l',x1:0,y1:198,x2:210,y2:198})}

@@ -10,6 +10,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Стікери / Stickers", "url": "https://slovjinika.github.io/QR2A4/stickers.html", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "inLanguage": ["uk", "en"], "isAccessibleForFree": true, "license": "https://opensource.org/license/mit", "sameAs": "https://github.com/slovjinika/QR2A4/", "description": "Редактор стікерів для друку на А4: зображення, іконки Material і Noto, текст і підпис, окремі розміри та стилі для кожного стікера, сітка для самоклейного паперу (105×99 мм). Працює в браузері, безкоштовно."}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='8' y='8' width='84' height='84' rx='16' fill='%231f3fbf'/%3E%3Crect x='30' y='30' width='40' height='40' rx='6' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Inter:wght@100..900&family=Source+Serif+4:wght@200..900&family=Roboto:wght@100..900&family=Noto+Sans:wght@100..900&family=Geologica:wght@100..900&family=Noto+Emoji&family=Noto+Color+Emoji&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&family=Material+Symbols+Outlined&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@100..900&family=Literata:wght@200..900&family=IBM+Plex+Serif:wght@300;400;500;600;700&family=Roboto+Serif:wght@100..900&family=Noto+Serif:wght@100..900&display=swap">
 <style>
 :root{--ink:#1d2433;--mut:#566070;--ln:#cdd5e0;--ac:#1f3fbf;--or:#e69f00;--bg:#e6ebf2}
 *{box-sizing:border-box}
@@ -50,6 +51,7 @@ dialog{width:min(640px,94vw);max-height:86vh;border:1px solid var(--ln);border-r
 .row{display:flex;gap:6px;flex-wrap:wrap}
 .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:3px;overflow:auto}#sg{min-height:120px;flex:1}
 .sg button{height:44px;padding:0;font-size:22px;line-height:1;overflow:hidden;content-visibility:auto;contain-intrinsic-size:44px}
+.nm .in,.nm .ct{transform:translate(-50%,-50%)!important}
 @media(max-width:820px){body{grid-template-columns:1fr;grid-template-rows:55vh 1fr}#hint{display:none}}
 @media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}@page{size:A4;margin:0}body,main{display:block;height:auto;background:#fff}aside,#bar{display:none}#stage{overflow:visible;padding:0}#pages{zoom:1!important}.pg{margin:0;box-shadow:none;break-after:page}.h,.hs{display:none}.e,.el.act{outline:0}.sel .in{box-shadow:none}.gl{display:none}body.gp .gl{display:block}}
 </style></head><body>
@@ -77,7 +79,7 @@ dialog{width:min(640px,94vw);max-height:86vh;border:1px solid var(--ln);border-r
 <h2>Вигляд</h2>
 <div class="g" id="lk"></div>
 </div>
-<footer><button class="p" id="pr">Друк / зберегти PDF</button></footer></aside>
+<footer><div class="row" id="ex" style="margin-bottom:8px;align-items:center"><span class="hint" style="margin:0 4px 0 0">Завантажити</span><button data-x="svg">SVG</button><button data-x="pdf">PDF</button><button data-x="odg">ODG</button></div><button class="p" id="pr">Друк / зберегти PDF</button></footer></aside>
 <main><div id="bar">Масштаб <input type="range" id="z" min=".2" max="2" step=".05"><span id="zl"></span><button id="fit">Вмістити</button><span id="hint">Клік — вибір. Синій кружечок — розмір вмісту, помаранчевий — розмір стікера</span></div>
 <div id="stage"><div id="pages"></div></div></main>
 <dialog id="dlg"><div class="row"><button data-y="m">Material</button><button data-y="f">Material Fill</button><button data-y="e">Noto Emoji</button><button data-y="c">Noto Emoji Color</button><button data-y="s">Noto Symbols</button><button id="clr">Без іконки</button><button id="x" aria-label="✕">✕</button></div>
@@ -85,7 +87,7 @@ dialog{width:min(640px,94vw);max-height:86vh;border:1px solid var(--ln);border-r
 <script>
 const $=i=>document.getElementById(i),MM=3.7795,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* локалізація: українська лише якщо мова системи — українська, інакше англійська */
-const auto=/^uk/i.test(navigator.language||'')?'uk':'en';let LP='';try{LP=JSON.parse(localStorage.getItem('stk.lang'))||''}catch(e){}let L=LP||auto;const EN={},P=['Стікери','Stickers','Сітка','Grid','Параметри сітки','Grid settings','+ Новий','+ New','Дублювати','Duplicate','Видалити','Delete','Розділити копії','Split copies','Вибраний стікер','Selected sticker','Текст','Text','Підпис','Caption','Копій','Copies','Повернути на 90°','Rotate 90°','Обрати іконку','Choose icon','Зображення (можна кілька — по стікеру на файл)','Image (several files: one sticker each)','Прибрати зображення','Remove image','Зміни — лише для цього стікера','Apply changes to this sticker only','Скинути до загальних','Reset to common','Вигляд','Appearance','Друк / зберегти PDF','Print / save PDF','Масштаб','Zoom','Вмістити','Fit','Клік — вибір. Синій кружечок — розмір вмісту, помаранчевий — розмір стікера','Click to select. Blue dot: content size, orange: sticker size','Зберегти пресет','Save preset','Видалити пресет','Delete preset','Експорт','Export','Імпорт','Import','Без іконки','No icon','Пошук англійською: heart, car…','Search: heart, car…','Найвживаніші','Most used','Не вдалося завантажити список. Перевірте інтернет.','Could not load the list. Check your connection.','Ширина стікера, мм','Sticker width, mm','Висота стікера, мм','Sticker height, mm','Колонок','Columns','Рядків','Rows','Проміжок X, мм','Gap X, mm','Проміжок Y, мм','Gap Y, mm','Відступ збоку, мм','Side margin, mm','Пропустити клітинок','Skip cells','Відступ зверху, мм (порожньо — центр)','Top margin, mm (empty = centered)','Зсув 1-го ряду','Row 1 shift','Зсув 2-го ряду','Row 2 shift','Зсув 3-го ряду','Row 3 shift','У блоці','In block','До краю блоку','To block edge','По центру','Centered','Порядок','Order','Рядками','By rows','З поворотом','Rotated','Колонками','By columns','Змійкою','Snake','Стікер на аркуші повернутий на 90°','Sticker rotated 90° on the sheet','Лінії калібрування між блоками','Calibration lines between blocks','Друкувати лінії','Print the lines','Колір рамки','Border color','Товщина рамки, мм','Border width, mm','Рамка','Border','Суцільна','Solid','Пунктир','Dashed','Без рамки','None','Внутрішній відступ, мм','Padding, mm','Показувати','Show','Зображення','Image','Іконка','Icon','Текст, pt','Text, pt','Підпис, pt','Caption, pt','Зображення, мм','Image, mm','Іконка, мм','Icon, mm','Шрифт тексту','Text font','Шрифт підпису','Caption font','Колір тексту','Text color','Фон тексту','Text background','Колір підпису','Caption color','Фон підпису','Caption background','Колір іконки','Icon color','Фон іконки','Icon background','Фон стікера','Sticker background',' шт. · ',' pcs · ',' арк.',' sheets',' (свій)',' (own)','Стандартні','Standard','Мої пресети','My presets','— змінено вручну —','— custom —','Назва пресету','Preset name','Новий','New','Стікери — редактор стікерів для друку на А4 (PDF онлайн)','Stickers — A4 sticker editor with PDF print (online)','Скинути загальні до пресету','Reset common to preset','Не вдалося зберегти: переповнене сховище браузера. Експортуйте пресет у файл.','Could not save: browser storage is full. Export the preset to a file instead.','Жирність тексту','Text weight','Жирність підпису','Caption weight','Крихке','Fragile','Не кантувати','Do not tilt','Склад А','Warehouse A','Полиця 12','Shelf 12'];
+const auto=/^uk/i.test(navigator.language||'')?'uk':'en';let LP='';try{LP=JSON.parse(localStorage.getItem('stk.lang'))||''}catch(e){}let L=LP||auto;const EN={},P=['Стікери','Stickers','Сітка','Grid','Параметри сітки','Grid settings','+ Новий','+ New','Дублювати','Duplicate','Видалити','Delete','Розділити копії','Split copies','Вибраний стікер','Selected sticker','Текст','Text','Підпис','Caption','Копій','Copies','Повернути на 90°','Rotate 90°','Обрати іконку','Choose icon','Зображення (можна кілька — по стікеру на файл)','Image (several files: one sticker each)','Прибрати зображення','Remove image','Зміни — лише для цього стікера','Apply changes to this sticker only','Скинути до загальних','Reset to common','Вигляд','Appearance','Друк / зберегти PDF','Print / save PDF','Масштаб','Zoom','Вмістити','Fit','Клік — вибір. Синій кружечок — розмір вмісту, помаранчевий — розмір стікера','Click to select. Blue dot: content size, orange: sticker size','Зберегти пресет','Save preset','Видалити пресет','Delete preset','Експорт','Export','Імпорт','Import','Без іконки','No icon','Пошук англійською: heart, car…','Search: heart, car…','Найвживаніші','Most used','Не вдалося завантажити список. Перевірте інтернет.','Could not load the list. Check your connection.','Ширина стікера, мм','Sticker width, mm','Висота стікера, мм','Sticker height, mm','Колонок','Columns','Рядків','Rows','Проміжок X, мм','Gap X, mm','Проміжок Y, мм','Gap Y, mm','Відступ збоку, мм','Side margin, mm','Пропустити клітинок','Skip cells','Відступ зверху, мм (порожньо — центр)','Top margin, mm (empty = centered)','Зсув 1-го ряду','Row 1 shift','Зсув 2-го ряду','Row 2 shift','Зсув 3-го ряду','Row 3 shift','У блоці','In block','До краю блоку','To block edge','По центру','Centered','Порядок','Order','Рядками','By rows','З поворотом','Rotated','Колонками','By columns','Змійкою','Snake','Стікер на аркуші повернутий на 90°','Sticker rotated 90° on the sheet','Лінії калібрування між блоками','Calibration lines between blocks','Друкувати лінії','Print the lines','Колір рамки','Border color','Товщина рамки, мм','Border width, mm','Рамка','Border','Суцільна','Solid','Пунктир','Dashed','Без рамки','None','Внутрішній відступ, мм','Padding, mm','Показувати','Show','Зображення','Image','Іконка','Icon','Текст, pt','Text, pt','Підпис, pt','Caption, pt','Зображення, мм','Image, mm','Іконка, мм','Icon, mm','Шрифт тексту','Text font','Шрифт підпису','Caption font','Колір тексту','Text color','Фон тексту','Text background','Колір підпису','Caption color','Фон підпису','Caption background','Колір іконки','Icon color','Фон іконки','Icon background','Фон стікера','Sticker background',' шт. · ',' pcs · ',' арк.',' sheets',' (свій)',' (own)','Стандартні','Standard','Мої пресети','My presets','— змінено вручну —','— custom —','Назва пресету','Preset name','Новий','New','Стікери — редактор стікерів для друку на А4 (PDF онлайн)','Stickers — A4 sticker editor with PDF print (online)','Скинути загальні до пресету','Reset common to preset','Не вдалося зберегти: переповнене сховище браузера. Експортуйте пресет у файл.','Could not save: browser storage is full. Export the preset to a file instead.','Жирність тексту','Text weight','Жирність підпису','Caption weight','Завантажити','Download','Власний шрифт (.ttf, .otf, .woff, .woff2)','Custom font (.ttf, .otf, .woff, .woff2)','Крихке','Fragile','Не кантувати','Do not tilt','Склад А','Warehouse A','Полиця 12','Shelf 12'];
 for(let i=0;i<P.length;i+=2)EN[P[i]]=P[i+1];
 const DESC=document.querySelector('meta[name=description]').content;EN[DESC]='A4 sticker editor: images, Material and Noto icons, text and caption, per-sticker sizes and styles, preset grids for self-adhesive paper (105×99 mm). Runs in your browser, free.';
 const t=s=>L=='uk'?s:(EN[s]||s),nm=n=>L=='uk'?n:n.replace('шт.','pcs').replace('у блоці','per block').replace('мм','mm').replace(/(\d),(\d)/g,'$1.$2');
@@ -115,13 +117,13 @@ const F=(g,l,a='type=number step=.1',w='')=>`<label class="${w}">${l}<input data
 S=(g,l,o,a='g',w='')=>`<label class="${w}">${l}<select data-${a}="${g}">${o.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label>`,
 CX=(k,l,a='s')=>`<label>${l}<div class="cx"><input type="color" data-${a}="${k}"><input data-${a}="${k}" data-h="1" maxlength="7" placeholder="#rrggbb"></div></label>`,
 CK=(k,l,a='s')=>`<label class="r"><input type="checkbox" data-${a}="${k}">${l}</label>`;
-const FN=[["'IBM Plex Sans'",'IBM Plex Sans'],['Inter','Inter'],["'Source Serif 4'",'Source Serif 4'],['Roboto','Roboto'],["'Noto Sans'",'Noto Sans'],['Geologica','Geologica'],['Arial','Arial'],['Georgia','Georgia'],["'Courier New'",'Courier New']];
+const FN=[["'IBM Plex Sans'",'IBM Plex Sans'],['Inter','Inter'],["'Source Serif 4'",'Source Serif 4'],['Commissioner','Commissioner'],['Literata','Literata'],["'IBM Plex Serif'",'IBM Plex Serif'],["'Roboto Serif'",'Roboto Serif'],["'Noto Serif'",'Noto Serif'],['Roboto','Roboto'],["'Noto Sans'",'Noto Sans'],['Geologica','Geologica'],['Arial','Arial'],['Georgia','Georgia'],["'Courier New'",'Courier New']];
 $('gg').innerHTML=F('stW','Ширина стікера, мм')+F('stH','Висота стікера, мм')+F('cols','Колонок','type=number min=1')+F('rows','Рядків','type=number min=1')+F('gapX','Проміжок X, мм')+F('gapY','Проміжок Y, мм')+F('mX','Відступ збоку, мм')+F('off','Пропустити клітинок','type=number min=0 step=1')+F('mY','Відступ зверху, мм (порожньо — центр)',undefined,'w')+F('r1','Зсув 1-го ряду')+F('r2','Зсув 2-го ряду')+F('r3','Зсув 3-го ряду')+S('mMode','У блоці',[['edge','До краю блоку'],['center','По центру']])+S('order','Порядок',[['rows','Рядками'],['rot','З поворотом'],['cols','Колонками'],['snake','Змійкою']])+CK('rot','Стікер на аркуші повернутий на 90°','g').replace('class="r"','class="r w"')+CK('gd','Лінії калібрування між блоками','g').replace('class="r"','class="r w"')+CK('gp','Друкувати лінії','g').replace('class="r"','class="r w"');
 $('lk').innerHTML=CX('bc','Колір рамки','g')+F('bw','Товщина рамки, мм','type=number step=.05 min=0')+S('bs','Рамка',[['solid','Суцільна'],['dashed','Пунктир'],['off','Без рамки']])+F('pad','Внутрішній відступ, мм','type=number step=.1 min=0');
 const SZ=[['tp','Текст, pt',3,80,.5],['cp','Підпис, pt',3,60,.5],['ih','Зображення, мм',2,100,.5],['is','Іконка, мм',2,100,.5],['wt','Жирність тексту',100,900,100],['wc','Жирність підпису',100,900,100]];
 $('sty').innerHTML='<div class="w hint">Показувати</div>'+CK('sI','Зображення')+CK('sO','Іконка')+CK('sT','Текст')+CK('sC','Підпис')
 +SZ.map(([k,l,a,b,s])=>`<label><span><span>${l}</span>: <b id="v_${k}"></b></span><input type="range" data-s="${k}" min="${a}" max="${b}" step="${s}"></label>`).join('')
-+S('ft','Шрифт тексту',FN,'s')+S('fc','Шрифт підпису',FN,'s')+CX('tc','Колір тексту')+CX('tb','Фон тексту')+CX('cc','Колір підпису')+CX('cb','Фон підпису')+CX('ic','Колір іконки')+CX('ib','Фон іконки')+CX('bg','Фон стікера');
++S('ft','Шрифт тексту',FN,'s')+S('fc','Шрифт підпису',FN,'s')+CX('tc','Колір тексту')+CX('tb','Фон тексту')+CX('cc','Колір підпису')+CX('cb','Фон підпису')+CX('ic','Колір іконки')+CX('ib','Фон іконки')+CX('bg','Фон стікера')+'<label class="w">Власний шрифт (.ttf, .otf, .woff, .woff2)<input type="file" id="ff" accept=".ttf,.otf,.woff,.woff2"></label>';
 function presets(v){$('pre').innerHTML='<optgroup label="'+t('Стандартні')+'">'+Object.keys(PR).map(n=>`<option value="b:${esc(n)}">${esc(nm(n))}</option>`).join('')+'</optgroup>'+(Object.keys(CP).length?'<optgroup label="'+t('Мої пресети')+'">'+Object.keys(CP).map(n=>`<option value="c:${esc(n)}">${esc(n)}</option>`).join('')+'</optgroup>':'')+'<option value="">'+t('— змінено вручну —')+'</option>';$('pre').value=v}
 presets('b:'+Object.keys(PR)[2]);tr(document.body);
 /* малювання */
@@ -131,8 +133,8 @@ function stk(it,on){
  return `<div class="in" style="width:${G.stW}mm;height:${G.stH}mm;background:${v('bg')};border:${G.bs=='off'?0:G.bw+'mm '+G.bs+' '+G.bc}"><div class="ct" style="width:${sw}mm;height:${sh}mm;transform:translate(-50%,-50%) rotate(${rz*90}deg)">`
  +(v('sI')&&it.img?el('ih','im',`height:${v('ih')}mm`,`<img src="${it.img}" alt="" draggable="false">`):'')
  +(v('sO')&&it.ico?el('is','',`font-size:${v('is')}mm;line-height:1;font-family:${IF[it.icf]};color:${v('ic')};${bgc('ib')}white-space:nowrap;overflow-wrap:normal`,esc(it.ico)):'')
- +(v('sT')&&it.t?el('tp','',`font-size:${v('tp')}pt;font-weight:${v('wt')};font-family:${v('ft')},${/Serif|Georgia/.test(v('ft'))?'serif':'sans-serif'};color:${v('tc')};${bgc('tb')}`,esc(it.t)):'')
- +(v('sC')&&it.c?el('cp','',`font-size:${v('cp')}pt;font-weight:${v('wc')};font-family:${v('fc')},${/Serif|Georgia/.test(v('fc'))?'serif':'sans-serif'};color:${v('cc')};${bgc('cb')}`,esc(it.c)):'')
+ +(v('sT')&&it.t?el('tp','',`font-size:${v('tp')}pt;font-weight:${v('wt')};font-family:${v('ft')},${/Serif|Georgia|Literata/.test(v('ft'))?'serif':'sans-serif'};color:${v('tc')};${bgc('tb')}`,esc(it.t)):'')
+ +(v('sC')&&it.c?el('cp','',`font-size:${v('cp')}pt;font-weight:${v('wc')};font-family:${v('fc')},${/Serif|Georgia|Literata/.test(v('fc'))?'serif':'sans-serif'};color:${v('cc')};${bgc('cb')}`,esc(it.c)):'')
  +'</div>'+(on?'<i class="hs" data-d="st"></i>':'')+'</div>'}
 function render(){
  const per=6*G.cols*G.rows,pb=G.cols*G.rows,sl=[];items.forEach((it,i)=>{for(let k=0;k<it.n;k++)sl.push(i)});
@@ -206,7 +208,7 @@ $('fi').onchange=e=>{const b=JSON.stringify(cur());
 let ot=document.title;addEventListener('beforeprint',()=>{ot=document.title;document.title='stickers_'+ts()});addEventListener('afterprint',()=>document.title=ot);
 $('pr').onclick=()=>print();$('z').oninput=e=>setZ(+e.target.value);$('fit').onclick=fit;
 /* вибір символів: Material, Noto Emoji, Noto Emoji Color, Noto Symbols */
-let tab='m',fcss;const loadFill=()=>fcss||(fcss=fetch('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0&display=block').then(r=>r.text()).then(c=>{const e=document.createElement('style');e.textContent=c.replaceAll('Material Symbols Outlined','MS Fill');document.head.appendChild(e)}).catch(()=>{}));loadFill();
+const FILLCSS='https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,1,0&display=block';let tab='m',fcss;const loadFill=()=>fcss||(fcss=fetch(FILLCSS).then(r=>r.text()).then(c=>{const e=document.createElement('style');e.textContent=c.replaceAll('Material Symbols Outlined','MS Fill');document.head.appendChild(e)}).catch(()=>{}));loadFill();
 const LS={},U={m:'https://cdn.jsdelivr.net/npm/@material-symbols/metadata@0.43.0/versions.json',e:'https://cdn.jsdelivr.net/npm/unicode-emoji-json@0.8.0/data-by-group.json'},
 rg=(a,b,re)=>{const r=[];for(let i=a;i<=b;i++){const c=String.fromCodePoint(i);if(re.test(c))r.push([c,'U+'+i.toString(16).toUpperCase()])}return r},
 btn=(f,c,n)=>`<button data-y="${f}" data-v="${esc(c)}" title="${esc(n)}" style="font-family:${IF[f]}">${esc(c)}</button>`;
@@ -241,7 +243,115 @@ addEventListener('pointermove',e=>{
  else{const f=k=='tp'||k=='cp'?2.835:1;(one()?cur().o:G)[k]=Math.max(k=='ih'||k=='is'?2:3,R(drag.a+dy*f))}
  all()});
 addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+/* власний шрифт */
+$('ff').onchange=async e=>{const f=e.target.files[0];if(!f)return;const n='Custom '+f.name.replace(/\.[^.]+$/,'').replace(/[^\w\- ]/g,'');
+ try{const ff=new FontFace(n,await f.arrayBuffer());await ff.load();document.fonts.add(ff);FN.push(["'"+n+"'",n]);
+  document.querySelectorAll('select[data-s=ft],select[data-s=fc]').forEach(q=>q.add(new Option(n,"'"+n+"'")))}catch(x){alert(x.message)}e.target.value=''};
+/* експорт: SVG, PDF (растр 300 dpi), ODG */
+const toPng=(u,mx)=>new Promise(r=>{const i=new Image();i.onload=()=>{const W=i.naturalWidth||300,H=i.naturalHeight||300,k=Math.min(1,mx/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,W*k|0);c.height=Math.max(1,H*k|0);c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/png'))};i.onerror=()=>r('');i.src=u}),
+IM={},ldImg=u=>IM[u]||(IM[u]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u})),f3=n=>+n.toFixed(3),
+dl=(b,x)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='stickers_'+ts()+'.'+x;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
+function txLines(n){const t=n.nodeValue,r=document.createRange(),o=[];let s='',top=null;
+ for(let i=0;i<t.length;i++){r.setStart(n,i);r.setEnd(n,i+1);const q=r.getClientRects()[0];if(!q)continue;
+  if(top===null||Math.abs(q.top-top)>2){if(s.trim())o.push({s:s.trim(),top});s='';top=q.top}s+=t[i]}
+ if(s.trim())o.push({s:s.trim(),top});return o}
+async function scene(){
+ const pg=$('pages'),z0=z,cv=document.createElement('canvas').getContext('2d'),S=[],sa=G.rot?-90:0;
+ pg.style.zoom=1;pg.classList.add('nm');
+ try{for(const pe of pg.querySelectorAll('.pg')){const P=[];S.push(P);
+  for(const c of pe.querySelectorAll('.c[data-i]')){
+   const it=items[+c.dataset.i],v=k=>ev(it,k),cx=parseFloat(c.style.left)+parseFloat(c.style.width)/2,cy=parseFloat(c.style.top)+parseFloat(c.style.height)/2,
+   ctr=c.querySelector('.ct').getBoundingClientRect(),mx=ctr.left+ctr.width/2,my=ctr.top+ctr.height/2,rz=(it.rz|0)*90,A=(rz+sa)%360,q=rz*Math.PI/180,qs=sa*Math.PI/180,
+   rt=(x,y,t)=>[x*Math.cos(t)-y*Math.sin(t),x*Math.sin(t)+y*Math.cos(t)],
+   pl=r=>{let[x,y]=rt((r.left+r.width/2-mx)/MM,(r.top+r.height/2-my)/MM,q);[x,y]=rt(x,y,qs);return{cx:cx+x,cy:cy+y,w:r.width/MM,h:r.height/MM,a:A}};
+   P.push({k:'r',cx,cy,w:G.stW,h:G.stH,a:sa,fill:v('bg')});
+   if(G.bs!='off')P.push({k:'r',cx,cy,w:G.stW-G.bw,h:G.stH-G.bw,a:sa,stroke:G.bc,sw:G.bw,dash:G.bs=='dashed'?`${3*G.bw} ${3*G.bw}`:''});
+   for(const el of c.querySelectorAll('.el')){
+    const k=el.dataset.k,r=el.getBoundingClientRect(),cs=getComputedStyle(el),b=pl(r),bg={ih:'',is:v('ib'),tp:v('tb'),cp:v('cb')}[k],px=parseFloat(cs.fontSize);
+    if(bg)P.push({k:'r',...b,fill:bg});
+    if(k=='ih'){const im=el.querySelector('img'),ir=im.getBoundingClientRect(),nw=im.naturalWidth||1,nh=im.naturalHeight||1,sc=Math.min(ir.width/nw,ir.height/nh),w=nw*sc,h=nh*sc,png=await toPng(it.img,1600);
+     if(png)P.push({k:'i',...pl({left:ir.left+(ir.width-w)/2,top:ir.top+(ir.height-h)/2,width:w,height:h}),png})}
+    else if(k=='is'){const K=24,w=b.w*K,h=b.h*K,c2=document.createElement('canvas');c2.width=Math.max(1,Math.round(w));c2.height=Math.max(1,Math.round(h));
+     const x=c2.getContext('2d'),fnt=`${px/MM*K}px ${cs.fontFamily}`;await document.fonts.load(fnt,it.ico);x.font=fnt;x.fillStyle=v('ic');x.textAlign='center';x.textBaseline='middle';x.fillText(it.ico,w/2,h/2);
+     P.push({k:'i',...b,png:c2.toDataURL('image/png')})}
+    else{cv.font=`${cs.fontWeight} ${px}px ${cs.fontFamily}`;const asc=cv.measureText('Hg').fontBoundingBoxAscent||px*.8,mid=r.top+r.height/2;
+     P.push({k:'t',...b,fam:cs.fontFamily,pt:px*.75,wt:cs.fontWeight,col:v(k=='tp'?'tc':'cc'),lines:txLines(el.firstChild).map(l=>({s:l.s,y:(l.top+asc-mid)/MM}))})}}}
+  if(G.gp&&G.gd)P.push({k:'l',x1:105,y1:0,x2:105,y2:297},{k:'l',x1:0,y1:99,x2:210,y2:99},{k:'l',x1:0,y1:198,x2:210,y2:198})}
+ }finally{pg.classList.remove('nm');pg.style.zoom=z0}
+ return S}
+function svg(S){const H=S.length*297+(S.length-1)*10;
+ let b=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="210mm" height="${H}mm" viewBox="0 0 210 ${H}">`;
+ S.forEach((P,pi)=>{const oy=pi*307;b+=`<g id="page${pi+1}"><rect x="0" y="${oy}" width="210" height="297" fill="#fff"/>`;
+  for(const o of P){
+   if(o.k=='l'){b+=`<line x1="${o.x1}" y1="${o.y1+oy}" x2="${o.x2}" y2="${o.y2+oy}" stroke="#f0f" stroke-width=".2"/>`;continue}
+   const g=`transform="translate(${f3(o.cx)} ${f3(o.cy+oy)}) rotate(${o.a})"`,bx=`x="${f3(-o.w/2)}" y="${f3(-o.h/2)}" width="${f3(o.w)}" height="${f3(o.h)}"`;
+   if(o.k=='r')b+=`<rect ${g} ${bx} fill="${o.fill||'none'}"${o.stroke?` stroke="${o.stroke}" stroke-width="${o.sw}"${o.dash?` stroke-dasharray="${o.dash}"`:''}`:''}/>`;
+   else if(o.k=='i')b+=`<image ${g} ${bx} preserveAspectRatio="none" xlink:href="${o.png}"/>`;
+   else b+=`<text ${g} text-anchor="middle" font-family="${esc(o.fam.replace(/"/g,"'"))}" font-size="${f3(o.pt*25.4/72)}" font-weight="${o.wt}" fill="${o.col}">${o.lines.map(l=>`<tspan x="0" y="${f3(l.y)}">${esc(l.s)}</tspan>`).join('')}</text>`}
+  b+='</g>'});
+ return b+'</svg>'}
+async function canvasPage(P){const K=300/25.4,c=document.createElement('canvas');c.width=Math.round(210*K);c.height=Math.round(297*K);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(K,K);
+ for(const o of P){x.save();
+  if(o.k=='l'){x.strokeStyle='#f0f';x.lineWidth=.2;x.beginPath();x.moveTo(o.x1,o.y1);x.lineTo(o.x2,o.y2);x.stroke()}
+  else{x.translate(o.cx,o.cy);x.rotate(o.a*Math.PI/180);
+   if(o.k=='r'){if(o.fill){x.fillStyle=o.fill;x.fillRect(-o.w/2,-o.h/2,o.w,o.h)}if(o.stroke){x.strokeStyle=o.stroke;x.lineWidth=o.sw;x.setLineDash(o.dash?o.dash.split(' ').map(Number):[]);x.strokeRect(-o.w/2,-o.h/2,o.w,o.h)}}
+   else if(o.k=='i')x.drawImage(await ldImg(o.png),-o.w/2,-o.h/2,o.w,o.h);
+   else{x.fillStyle=o.col;x.font=`${o.wt} ${o.pt*25.4/72}px ${o.fam}`;x.textAlign='center';x.textBaseline='alphabetic';for(const l of o.lines)x.fillText(l.s,0,l.y)}}
+  x.restore()}
+ return c}
+async function pdf(S){const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+ const add=x=>{const u=typeof x=='string'?enc.encode(x):x;parts.push(u);len+=u.length},
+ obj=(n,d,st)=>{offs[n]=len;add(`${n} 0 obj\n${d}\n`);if(st){add('stream\n');add(st);add('\nendstream\n')}add('endobj\n')};
+ add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Kids[${S.map((_,i)=>`${3+3*i} 0 R`).join(' ')}]/Count ${S.length}>>`);
+ for(let i=0;i<S.length;i++){const c=await canvasPage(S[i]),jb=new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',.92))).arrayBuffer()),n=3+3*i,ct='q 595.276 0 0 841.89 0 0 cm /Im0 Do Q';
+  obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.276 841.89]/Resources<</XObject<</Im0 ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
+  obj(n+1,`<</Length ${ct.length}>>`,ct);
+  obj(n+2,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jb.length}>>`,jb)}
+ const N=3+3*S.length,xr=len;let xt=`xref\n0 ${N}\n0000000000 65535 f \n`;for(let i=1;i<N;i++)xt+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+ add(xt+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'})}
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})(),
+crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0};
+function zip(F){const en=new TextEncoder(),L=[],C=[];let o=0;
+ for(const f of F){const n=en.encode(f.n),k=crc(f.d),h=new DataView(new ArrayBuffer(30)),e=new DataView(new ArrayBuffer(46));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);h.setUint32(14,k,true);h.setUint32(18,f.d.length,true);h.setUint32(22,f.d.length,true);h.setUint16(26,n.length,true);
+  e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(14,0x21,true);e.setUint32(16,k,true);e.setUint32(20,f.d.length,true);e.setUint32(24,f.d.length,true);e.setUint16(28,n.length,true);e.setUint32(42,o,true);
+  L.push(new Uint8Array(h.buffer),n,f.d);C.push(new Uint8Array(e.buffer),n);o+=30+n.length+f.d.length}
+ const cs=C.reduce((a,b)=>a+b.length,0),ez=new DataView(new ArrayBuffer(22));ez.setUint32(0,0x06054b50,true);ez.setUint16(8,F.length,true);ez.setUint16(10,F.length,true);ez.setUint32(12,cs,true);ez.setUint32(16,o,true);
+ return new Blob([...L,...C,new Uint8Array(ez.buffer)],{type:'application/vnd.oasis.opendocument.graphics'})}
+function odg(S){
+ const sm=new Map(),pc=new Map(),en=new TextEncoder();let sx='',bd='';
+ const sty=(fam,i)=>{const k=fam+i;if(!sm.has(k)){sx+=`<style:style style:name="s${sm.size}" style:family="${fam}">${i}</style:style>`;sm.set(k,'s'+sm.size)}return sm.get(k)},u=n=>f3(n)+'mm',
+ pos=o=>{const a=((o.a%360)+360)%360;if(!a)return`svg:x="${u(o.cx-o.w/2)}" svg:y="${u(o.cy-o.h/2)}" svg:width="${u(o.w)}" svg:height="${u(o.h)}"`;
+  const q=-a*Math.PI/180,c=Math.round(Math.cos(q)),s=Math.round(Math.sin(q)),hx=o.w/2,hy=o.h/2;
+  return`svg:width="${u(o.w)}" svg:height="${u(o.h)}" draw:transform="rotate (${q.toFixed(6)}) translate (${u(o.cx-hx*c-hy*s)} ${u(o.cy+hx*s-hy*c)})"`};
+ for(const[pi,P]of S.entries()){bd+=`<draw:page draw:name="Page ${pi+1}" draw:style-name="dp1" draw:master-page-name="Default">`;
+  for(const o of P){
+   if(o.k=='l')bd+=`<draw:line draw:style-name="${sty('graphic','<style:graphic-properties draw:stroke="solid" svg:stroke-width="0.2mm" svg:stroke-color="#ff00ff"/>')}" svg:x1="${u(o.x1)}" svg:y1="${u(o.y1)}" svg:x2="${u(o.x2)}" svg:y2="${u(o.y2)}"/>`;
+   else if(o.k=='r')bd+=`<draw:rect draw:style-name="${sty('graphic',`<style:graphic-properties draw:stroke="${o.stroke?(o.dash?'dash':'solid'):'none'}"${o.stroke?` svg:stroke-width="${u(o.sw)}" svg:stroke-color="${o.stroke}"${o.dash?' draw:stroke-dash="Dash"':''}`:''} draw:fill="${o.fill?'solid':'none'}"${o.fill?` draw:fill-color="${o.fill}"`:''}/>`)}" ${pos(o)}/>`;
+   else if(o.k=='i'){if(!pc.has(o.png))pc.set(o.png,pc.size);bd+=`<draw:frame draw:style-name="${sty('graphic','<style:graphic-properties draw:stroke="none" draw:fill="none"/>')}" ${pos(o)}><draw:image xlink:href="Pictures/i${pc.get(o.png)}.png" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`}
+   else{const g=sty('graphic','<style:graphic-properties draw:stroke="none" draw:fill="none" draw:auto-grow-height="false" draw:auto-grow-width="false" fo:padding-top="0mm" fo:padding-bottom="0mm" fo:padding-left="0mm" fo:padding-right="0mm" fo:wrap-option="no-wrap"/>'),
+    p=sty('paragraph','<style:paragraph-properties fo:text-align="center" fo:line-height="115%" fo:margin-top="0mm" fo:margin-bottom="0mm"/>'),
+    t=sty('text',`<style:text-properties fo:font-family="${esc(o.fam.split(',')[0].replace(/["']/g,'').trim())}" fo:font-size="${f3(o.pt)}pt" fo:font-weight="${o.wt}" fo:color="${o.col}"/>`);
+    bd+=`<draw:frame draw:style-name="${g}" ${pos(o)}><draw:text-box><text:p text:style-name="${p}"><text:span text:style-name="${t}">${o.lines.map(l=>esc(l.s)).join('<text:line-break/>')}</text:span></text:p></draw:text-box></draw:frame>`}}
+  bd+='</draw:page>'}
+ const NS='xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"',X='<?xml version="1.0" encoding="UTF-8"?>\n',
+ pics=[...pc.entries()].map(([d,i])=>({n:`Pictures/i${i}.png`,d:Uint8Array.from(atob(d.split(',')[1]),c=>c.charCodeAt(0))})),
+ MT='application/vnd.oasis.opendocument.graphics',
+ man=X+`<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="${MT}"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>${pics.map(q=>`<manifest:file-entry manifest:full-path="${q.n}" manifest:media-type="image/png"/>`).join('')}</manifest:manifest>`,
+ cont=X+`<office:document-content ${NS} office:version="1.2"><office:automatic-styles>${sx}<style:style style:name="dp1" style:family="drawing-page"><style:drawing-page-properties draw:fill="solid" draw:fill-color="#ffffff"/></style:style></office:automatic-styles><office:body><office:drawing>${bd}</office:drawing></office:body></office:document-content>`,
+ sts=X+`<office:document-styles ${NS} office:version="1.2"><office:styles><draw:stroke-dash draw:name="Dash" draw:style="rect" draw:dots1="1" draw:dots1-length="1.5mm" draw:distance="1.5mm"/></office:styles><office:automatic-styles><style:page-layout style:name="PM1"><style:page-layout-properties fo:margin-top="0mm" fo:margin-bottom="0mm" fo:margin-left="0mm" fo:margin-right="0mm" fo:page-width="210mm" fo:page-height="297mm" style:print-orientation="portrait"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Default" style:page-layout-name="PM1"/></office:master-styles></office:document-styles>`;
+ return zip([{n:'mimetype',d:en.encode(MT)},{n:'META-INF/manifest.xml',d:en.encode(man)},{n:'content.xml',d:en.encode(cont)},{n:'styles.xml',d:en.encode(sts)},...pics])}
+async function exportAs(k){const bs=document.querySelectorAll('#ex button'),tx=[...bs].map(b=>b.textContent);bs.forEach(b=>{b.disabled=true;b.textContent='…'});
+ try{const S=await scene();if(k=='svg')dl(new Blob([svg(S)],{type:'image/svg+xml'}),'svg');else if(k=='odg')dl(odg(S),'odg');else dl(await pdf(S),'pdf')}catch(x){alert(x.message)}
+ bs.forEach((b,i)=>{b.disabled=false;b.textContent=tx[i]})}
+$('ex').onclick=e=>{const k=e.target.dataset.x;if(k)exportAs(k)};
 function applyLang(){L=LP||auto;document.documentElement.lang=L;document.title=t('Стікери — редактор стікерів для друку на А4 (PDF онлайн)');document.querySelector('meta[name=description]').content=t(DESC);tr(document.body);presets($('pre').value);all()}
 $('lang').value=LP;$('lang').onchange=e=>{LP=e.target.value;try{localStorage.setItem('stk.lang',JSON.stringify(LP))}catch(x){}applyLang()};
 applyLang();fit();
+/* кешування сайту й шрифтів (sw3.js): область дії — лише ця сторінка, щоб не заважати іншим service worker у репозиторії */
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>
+ navigator.serviceWorker.register('sw3.js',{scope:location.pathname}).then(()=>navigator.serviceWorker.ready)
+ .then(r=>{r.active.postMessage({page:location.href,css:[...document.querySelectorAll('link[href*="fonts.googleapis.com"]')].map(l=>l.href).concat(FILLCSS)});navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}).catch(()=>{}));
 </script></body></html>

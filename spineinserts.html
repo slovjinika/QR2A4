@@ -131,7 +131,7 @@ function odg(S){
 const cl=o=>JSON.parse(JSON.stringify(o)),
 B=(t,h,s='',o)=>({t,h,s,z:t=='circle'?45:t=='icon'?55:14,bg:'',c:'',bold:false,serif:false,rot:false,card:false,line:false,...o}),
 T_=(name,bg,blocks)=>({name,bg,blocks,n:1}),
-TPL=[T_(tr('Смуга',"Band"),'#ffffff',[B('space',18),B('text',18,tr('СУПЕР ПАПКА',"SUPER FOLDER"),{bg:'#b00000',bold:true,serif:true,z:16}),B('text',36,tr('Опис',"Description")),B('circle',18,'1'),B('text',10,'2027')]),
+TPL=[T_(tr('Смуга',"Band"),'#ffffff',[B('space',18),B('text',18,tr('Папка',"Folder"),{bg:'#b00000',bold:true,serif:true,z:16}),B('text',36,tr('Опис',"Description")),B('circle',18,'1'),B('text',10,'2027')]),
 T_(tr('Логотип',"Logo"),'#ffffff',[B('logo',16,tr('Логотип',"Logo"),{serif:true}),B('text',14,tr('ПАПКА',"FOLDER"),{bold:true,serif:true,z:17}),B('text',34,tr('Супер папка',"Super folder"),{serif:true}),B('icon',26,'☃️'),B('text',10,'2027')]),
 T_(tr('Рамка',"Frame"),'#bae6ff',[B('text',17,'TEST',{bg:'#ffffff',card:true,bold:true,z:19}),B('circle',15,'A1',{bg:'#ffffff'}),B('text',42,tr('Назва',"Title"),{bg:'#ffffff',card:true,bold:true}),B('icon',18,'🖥️'),B('text',8,'2027')]),
 T_(tr('Номер',"Number"),'#ffd345',[B('circle',30,'1',{z:55}),B('text',30,tr('Назва папки',"Folder name"),{bold:true,z:20}),B('space',30),B('text',10,'2027',{bold:true})]),

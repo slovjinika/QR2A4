@@ -1,0 +1,245 @@
+<!doctype html>
+<!-- Spine inserts. License: MIT. Source: https://github.com/slovjinika/QR2A4/ -->
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вкладиші в корінець та етикетки для папок: друк на А4</title>
+<meta name="description" content="Генератор вкладишів у корінець та етикеток для папок: шаблони з блоків, редагування на аркуші, пресети, друк на А4, PDF, SVG, ODG."><link rel="canonical" href="https://slovjinika.github.io/QR2A4/spineinserts.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://slovjinika.github.io/QR2A4/spineinserts.html"><meta property="og:title" content="Вкладиші в корінець та етикетки для папок: друк на А4"><meta property="og:description" content="Генератор вкладишів у корінець та етикеток для папок: шаблони з блоків, редагування на аркуші, пресети, друк на А4, PDF, SVG, ODG.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='30' y='4' width='40' height='92' rx='6' fill='%231f3fbf'/%3E%3Ccircle cx='50' cy='74' r='10' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto:wght@400;700&family=Roboto+Serif:wght@400;700&family=Noto+Sans:wght@400;700&family=Noto+Serif:wght@400;700&family=IBM+Plex+Sans:wght@400;700&family=IBM+Plex+Serif:wght@400;700&family=Source+Serif+4:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.4 Inter,system-ui,sans-serif;background:#d9dee3;color:#18222e;display:grid;grid-template-columns:340px 1fr;height:100vh}
+aside{background:#fff;overflow:auto;padding:14px}h1{font-size:22px;margin:0 0 10px}
+label{display:block;font-size:12px;color:#566070;margin-top:8px}label.r{display:flex;gap:6px}
+input:not([type=checkbox]),select,textarea,button{font:inherit;padding:6px;border:1px solid #c5ced8;border-radius:4px;background:#fff;width:100%}
+input[type=color]{height:36px;padding:2px}button{cursor:pointer;width:auto}.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.row{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}hr{border:0;border-top:1px solid #dde3ea;margin:14px 0}
+main{overflow:auto;padding:14px;text-align:center}#pages svg{width:100%;max-width:210mm;height:auto;margin-bottom:12px;box-shadow:0 2px 8px #0004}
+:focus-visible{outline:2px solid #1f3fbf}
+@media(max-width:760px){body{display:block;height:auto}}
+@media print{@page{size:A4;margin:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body,main{display:block;height:auto;padding:0;margin:0;background:#fff}aside{display:none}#pages svg{display:block;width:210mm;max-width:none;height:296.8mm;margin:0;box-shadow:none;break-after:page}}
+
+#pages .pg{position:relative;max-width:210mm;margin:0 auto 12px;text-align:left}#pages .pg svg{display:block;margin:0}
+.hb{position:absolute;cursor:pointer}.hb:hover{outline:1px dashed #1f3fbf}.hb.on{outline:2px solid #1f3fbf;z-index:2;background:rgba(31,63,191,.14)}
+.hb textarea{position:absolute;inset:0;width:100%;height:100%;text-align:center;resize:none;background:rgba(255,255,255,.65)}
+.tb{position:absolute;left:100%;top:0;display:flex;flex-direction:column;z-index:4}#pages .tb button{padding:2px 7px}
+.rz{position:absolute;left:25%;right:25%;bottom:-5px;height:10px;border-radius:5px;background:#1f3fbf;cursor:ns-resize;touch-action:none}
+#tpl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#tpl button{position:relative;padding:3px;font-size:11px;width:100%}#tpl svg{display:block;width:100%;height:90px}#tpl i{position:absolute;right:3px;top:0}
+[hidden]{display:none!important}.cx{display:flex;gap:4px}.cx input[type=color]{width:40px;flex:none}.cx input{min-width:0}.cx button{flex:none}details{margin:10px 0}summary{cursor:pointer}.sw{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.sw button{width:19px;height:19px;padding:0}h2{font-size:14px;margin:14px 0 4px}
+@media print{#pages .pg{margin:0;width:210mm;max-width:none;break-after:page}.hb{display:none}}
+</style></head><body><aside><h1>Корінці для папок</h1>
+<h2>Пресети й налаштування</h2><label>Пресет (замінює аркуш)<select id="pre"></select></label>
+<div class="row"><button id="psv">Зберегти пресет</button><button id="pdl">Видалити пресет</button><button id="save">Експорт JSON</button><button id="open">Імпорт JSON</button></div><input type="file" id="pf" accept=".json" hidden>
+<h2>Шаблони: натисніть, щоб додати</h2><div id="tpl"></div>
+<div id="ed">
+<h2>Вибраний корінець</h2><div class="g"><label>Копій<input type="number" data-s="n" min="1" max="100"></label><label>Фон<span class="cx"><input type="color" data-s="bg"><input data-s="bg" data-h="1" maxlength="7" placeholder="#rrggbb"></span></label></div>
+<div class="row"><button data-a="dup">Дублювати</button><button data-a="del">Видалити</button><button data-a="my">Зберегти як шаблон</button></div>
+<div id="palbox"></div><h2>Вибраний блок</h2><div class="row"><button data-a="add">Додати блок</button></div>
+<label>Тип<select data-b="t"><option value="text">Напис</option><option value="circle">Номер у колі</option><option value="icon">Значок (емодзі)</option><option value="logo">Логотип</option><option value="space">Порожній</option></select></label>
+<label>Вміст<textarea data-b="s" rows="2"></textarea></label>
+<label>Шрифт<select id="font" data-b="f"></select></label>
+<label>Власний шрифт (TTF, OTF, WOFF)<input type="file" id="ff" accept=".ttf,.otf,.woff,.woff2"></label>
+<label>Висота блоку<input type="range" data-b="h" min="3" max="100"></label><label>Розмір шрифту чи значка<input type="range" data-b="z" min="5" max="90"></label>
+<div class="g"><label class="r"><input type="checkbox" data-b="bold">Жирний</label><label class="r"><input type="checkbox" data-b="rot">Вертикально</label><label class="r"><input type="checkbox" data-b="card">З полями</label><label class="r"><input type="checkbox" data-b="line">Рамка</label></div>
+<div class="g"><label>Колір тексту<span class="cx"><input type="color" data-b="c"><input data-b="c" data-h="1" maxlength="7" placeholder="#rrggbb"></span></label><label>Фон блоку<span class="cx"><input type="color" data-b="bg"><input data-b="bg" data-h="1" maxlength="7" placeholder="#rrggbb"></span></label><button data-a="ac">Авто колір</button><button data-a="nobg">Без фону</button></div>
+<label>Зображення логотипу<input type="file" id="logo" accept="image/*"></label>
+<label>Список, по корінцю на рядок (замінює вміст вибраного блоку)<textarea id="bulk" rows="3"></textarea></label><button data-a="bulk">Створити зі списку</button></div>
+<h2>Аркуш</h2><label>Розмір корінця, мм<select id="sz"></select></label>
+<div class="g"><label>Ширина<input type="number" data-g="w" min="10" max="200" step=".5"></label><label>Висота<input type="number" data-g="h" min="40" max="287" step=".5"></label></div>
+<label>Проміжок, мм<input type="number" data-g="gap" min="0" max="20"></label><label class="r"><input type="checkbox" data-g="cut">Лінії розрізу</label>
+<div class="row" id="ex"><button onclick="print()">Друк</button><button data-x="pdf">PDF</button><button data-x="svg">SVG</button><button data-x="odg">ODG</button></div>
+</aside><main><div id="pages"></div></main><script>
+const EN=!/^uk/i.test(navigator.language||''),tr=(u,e)=>EN?e:u;
+if(EN){const D={"Корінці для папок": "Folder spines", "Пресети й налаштування": "Presets and settings", "Пресет (замінює аркуш)": "Preset (replaces the sheet)", "Зберегти пресет": "Save preset", "Видалити пресет": "Delete preset", "Експорт JSON": "Export JSON", "Імпорт JSON": "Import JSON", "Шаблони: натисніть, щоб додати": "Templates: click to add", "Вибраний корінець": "Selected spine", "Копій": "Copies", "Фон": "Background", "Дублювати": "Duplicate", "Видалити": "Delete", "Зберегти як шаблон": "Save as template", "Вибраний блок": "Selected block", "Додати блок": "Add block", "Тип": "Type", "Напис": "Text", "Номер у колі": "Number in circle", "Значок (емодзі)": "Icon (emoji)", "Логотип": "Logo", "Порожній": "Empty", "Вміст": "Content", "Шрифт": "Font", "Власний шрифт (TTF, OTF, WOFF)": "Custom font (TTF, OTF, WOFF)", "Висота блоку": "Block height", "Розмір шрифту чи значка": "Font or icon size", "Жирний": "Bold", "Вертикально": "Vertical", "З полями": "With margins", "Рамка": "Frame", "Колір тексту": "Text color", "Фон блоку": "Block background", "Авто колір": "Auto color", "Без фону": "No background", "Зображення логотипу": "Logo image", "Список, по корінцю на рядок (замінює вміст вибраного блоку)": "List, one spine per line (replaces the selected block)", "Створити зі списку": "Create from list", "Аркуш": "Sheet", "Розмір корінця, мм": "Spine size, mm", "Ширина": "Width", "Висота": "Height", "Проміжок, мм": "Gap, mm", "Лінії розрізу": "Cut lines", "Друк": "Print"},w=document.createTreeWalker(document.querySelector('aside'),4);let n;while(n=w.nextNode()){const k=n.nodeValue.trim();if(D[k])n.nodeValue=n.nodeValue.replace(k,D[k])}
+ document.documentElement.lang='en';document.title='Spine inserts and folder labels: print on A4';document.querySelector('meta[name=description]').content='Spine insert and folder label maker: block templates, editing on the sheet, presets, A4 print, PDF, SVG, ODG.'}
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cv=document.createElement('canvas').getContext('2d'),SER="'Source Serif 4',serif",SAN="Inter,sans-serif",
+SZ=[[tr('61×192: папка 70–80 мм',"61×192: 70–80 mm binder"),61,192],[tr('38×192: папка 50 мм',"38×192: 50 mm binder"),38,192],[tr('61×285: широкий, на всю висоту',"61×285: wide, full height"),61,285],[tr('38×285: вузький, на всю висоту',"38×285: narrow, full height"),38,285],[tr('40×142,5: як у макеті',"40×142.5: as in the mockup"),40,142.5],[tr('20×103: тонка папка',"20×103: slim folder"),20,103]];
+function fit(s,W,H,max,wt,fam){let z=max,o;for(;;z*=.93){cv.font=`${wt} 100px ${fam}`;const m=t=>cv.measureText(t).width*z/100;o=[];let ok=true;
+ for(const p of s.split('\n')){let l='';for(const w of p.split(/\s+/)){if(m(w)>W)ok=false;const t=l?l+' '+w:w;if(l&&m(t)>W){o.push(l);l=w}else l=t}o.push(l)}
+ if(ok&&o.length*z*1.15<=H||z<1)return{z,o}}}
+const EM={},emoji=s=>{if(!EM[s]){const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d');x.font='220px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(s,150,160,290);EM[s]=c.toDataURL()}return EM[s]},
+ink=c=>{const n=parseInt(c.slice(1),16);return(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>150?'#111111':'#ffffff'};
+
+const ts=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return ''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'T'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())};
+const toPng=(u,mx)=>new Promise(r=>{const i=new Image();i.onload=()=>{const W=i.naturalWidth||300,H=i.naturalHeight||300,k=Math.min(1,mx/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.max(1,W*k|0);c.height=Math.max(1,H*k|0);c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/png'))};i.onerror=()=>r('');i.src=u}),
+IM={},ldImg=u=>IM[u]||(IM[u]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u})),f3=n=>+n.toFixed(3),
+dl=(b,x)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='spineinserts_'+ts()+'.'+x;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)};
+function svg(S){const H=S.length*297+(S.length-1)*10;
+ let b=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="210mm" height="${H}mm" viewBox="0 0 210 ${H}">`;
+ S.forEach((P,pi)=>{const oy=pi*307;b+=`<g id="page${pi+1}"><rect x="0" y="${oy}" width="210" height="297" fill="#fff"/>`;
+  for(const o of P){
+   if(o.k=='l'){b+=`<line x1="${o.x1}" y1="${o.y1+oy}" x2="${o.x2}" y2="${o.y2+oy}" stroke="#f0f" stroke-width=".2"/>`;continue}
+   const g=`transform="translate(${f3(o.cx)} ${f3(o.cy+oy)}) rotate(${o.a})"`,bx=`x="${f3(-o.w/2)}" y="${f3(-o.h/2)}" width="${f3(o.w)}" height="${f3(o.h)}"`;
+   if(o.k=='r')b+=`<rect ${g} ${bx} rx="${o.rx||0}" fill="${o.fill||'none'}"${o.stroke?` stroke="${o.stroke}" stroke-width="${o.sw}"${o.dash?` stroke-dasharray="${o.dash}"`:''}`:''}/>`;
+   else if(o.k=='i')b+=`<image ${g} ${bx} preserveAspectRatio="none" xlink:href="${o.png}"/>`;
+   else b+=`<text ${g} text-anchor="middle" font-family="${esc(o.fam.replace(/"/g,"'"))}" font-size="${f3(o.pt*25.4/72)}" font-weight="${o.wt}" fill="${o.col}">${o.lines.map(l=>`<tspan x="0" y="${f3(l.y)}">${esc(l.s)}</tspan>`).join('')}</text>`}
+  b+='</g>'});
+ return b+'</svg>'}
+async function canvasPage(P){const K=300/25.4,c=document.createElement('canvas');c.width=Math.round(210*K);c.height=Math.round(297*K);
+ const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.scale(K,K);
+ for(const o of P){x.save();
+  if(o.k=='l'){x.strokeStyle='#f0f';x.lineWidth=.2;x.beginPath();x.moveTo(o.x1,o.y1);x.lineTo(o.x2,o.y2);x.stroke()}
+  else{x.translate(o.cx,o.cy);x.rotate(o.a*Math.PI/180);
+   if(o.k=='r'){x.beginPath();x.roundRect(-o.w/2,-o.h/2,o.w,o.h,o.rx||0);if(o.fill){x.fillStyle=o.fill;x.fill()}if(o.stroke){x.strokeStyle=o.stroke;x.lineWidth=o.sw;x.stroke()}}
+   else if(o.k=='i')x.drawImage(await ldImg(o.png),-o.w/2,-o.h/2,o.w,o.h);
+   else{x.fillStyle=o.col;x.font=`${o.wt} ${o.pt*25.4/72}px ${o.fam}`;x.textAlign='center';x.textBaseline='alphabetic';for(const l of o.lines)x.fillText(l.s,0,l.y)}}
+  x.restore()}
+ return c}
+async function pdf(S){const enc=new TextEncoder(),parts=[],offs=[];let len=0;
+ const add=x=>{const u=typeof x=='string'?enc.encode(x):x;parts.push(u);len+=u.length},
+ obj=(n,d,st)=>{offs[n]=len;add(`${n} 0 obj\n${d}\n`);if(st){add('stream\n');add(st);add('\nendstream\n')}add('endobj\n')};
+ add('%PDF-1.4\n');obj(1,'<</Type/Catalog/Pages 2 0 R>>');obj(2,`<</Type/Pages/Kids[${S.map((_,i)=>`${3+3*i} 0 R`).join(' ')}]/Count ${S.length}>>`);
+ for(let i=0;i<S.length;i++){const c=await canvasPage(S[i]),jb=new Uint8Array(await(await new Promise(r=>c.toBlob(r,'image/jpeg',.92))).arrayBuffer()),n=3+3*i,ct='q 595.276 0 0 841.89 0 0 cm /Im0 Do Q';
+  obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.276 841.89]/Resources<</XObject<</Im0 ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
+  obj(n+1,`<</Length ${ct.length}>>`,ct);
+  obj(n+2,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jb.length}>>`,jb)}
+ const N=3+3*S.length,xr=len;let xt=`xref\n0 ${N}\n0000000000 65535 f \n`;for(let i=1;i<N;i++)xt+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+ add(xt+`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+ return new Blob(parts,{type:'application/pdf'})}
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})(),
+crc=b=>{let c=-1;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^-1)>>>0};
+function zip(F){const en=new TextEncoder(),L=[],C=[];let o=0;
+ for(const f of F){const n=en.encode(f.n),k=crc(f.d),h=new DataView(new ArrayBuffer(30)),e=new DataView(new ArrayBuffer(46));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(12,0x21,true);h.setUint32(14,k,true);h.setUint32(18,f.d.length,true);h.setUint32(22,f.d.length,true);h.setUint16(26,n.length,true);
+  e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(14,0x21,true);e.setUint32(16,k,true);e.setUint32(20,f.d.length,true);e.setUint32(24,f.d.length,true);e.setUint16(28,n.length,true);e.setUint32(42,o,true);
+  L.push(new Uint8Array(h.buffer),n,f.d);C.push(new Uint8Array(e.buffer),n);o+=30+n.length+f.d.length}
+ const cs=C.reduce((a,b)=>a+b.length,0),ez=new DataView(new ArrayBuffer(22));ez.setUint32(0,0x06054b50,true);ez.setUint16(8,F.length,true);ez.setUint16(10,F.length,true);ez.setUint32(12,cs,true);ez.setUint32(16,o,true);
+ return new Blob([...L,...C,new Uint8Array(ez.buffer)],{type:'application/vnd.oasis.opendocument.graphics'})}
+function odg(S){
+ const sm=new Map(),pc=new Map(),en=new TextEncoder();let sx='',bd='';
+ const sty=(fam,i)=>{const k=fam+i;if(!sm.has(k)){sx+=`<style:style style:name="s${sm.size}" style:family="${fam}">${i}</style:style>`;sm.set(k,'s'+sm.size)}return sm.get(k)},u=n=>f3(n)+'mm',
+ pos=o=>{const a=((o.a%360)+360)%360;if(!a)return`svg:x="${u(o.cx-o.w/2)}" svg:y="${u(o.cy-o.h/2)}" svg:width="${u(o.w)}" svg:height="${u(o.h)}"`;
+  const q=-a*Math.PI/180,c=Math.round(Math.cos(q)),s=Math.round(Math.sin(q)),hx=o.w/2,hy=o.h/2;
+  return`svg:width="${u(o.w)}" svg:height="${u(o.h)}" draw:transform="rotate (${q.toFixed(6)}) translate (${u(o.cx-hx*c-hy*s)} ${u(o.cy+hx*s-hy*c)})"`};
+ for(const[pi,P]of S.entries()){bd+=`<draw:page draw:name="Page ${pi+1}" draw:style-name="dp1" draw:master-page-name="Default">`;
+  for(const o of P){
+   if(o.k=='l')bd+=`<draw:line draw:style-name="${sty('graphic','<style:graphic-properties draw:stroke="solid" svg:stroke-width="0.2mm" svg:stroke-color="#ff00ff"/>')}" svg:x1="${u(o.x1)}" svg:y1="${u(o.y1)}" svg:x2="${u(o.x2)}" svg:y2="${u(o.y2)}"/>`;
+   else if(o.k=='r')bd+=`<draw:rect draw:corner-radius="${u(o.rx||0)}" draw:style-name="${sty('graphic',`<style:graphic-properties draw:stroke="${o.stroke?(o.dash?'dash':'solid'):'none'}"${o.stroke?` svg:stroke-width="${u(o.sw)}" svg:stroke-color="${o.stroke}"${o.dash?' draw:stroke-dash="Dash"':''}`:''} draw:fill="${o.fill?'solid':'none'}"${o.fill?` draw:fill-color="${o.fill}"`:''}/>`)}" ${pos(o)}/>`;
+   else if(o.k=='i'){if(!pc.has(o.png))pc.set(o.png,pc.size);bd+=`<draw:frame draw:style-name="${sty('graphic','<style:graphic-properties draw:stroke="none" draw:fill="none"/>')}" ${pos(o)}><draw:image xlink:href="Pictures/i${pc.get(o.png)}.png" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`}
+   else{const g=sty('graphic','<style:graphic-properties draw:stroke="none" draw:fill="none" draw:auto-grow-height="false" draw:auto-grow-width="false" fo:padding-top="0mm" fo:padding-bottom="0mm" fo:padding-left="0mm" fo:padding-right="0mm" fo:wrap-option="no-wrap"/>'),
+    p=sty('paragraph','<style:paragraph-properties fo:text-align="center" fo:line-height="115%" fo:margin-top="0mm" fo:margin-bottom="0mm"/>'),
+    t=sty('text',`<style:text-properties fo:font-family="${esc(o.fam.split(',')[0].replace(/["']/g,'').trim())}" fo:font-size="${f3(o.pt)}pt" fo:font-weight="${o.wt}" fo:color="${o.col}"/>`);
+    bd+=`<draw:frame draw:style-name="${g}" ${pos(o)}><draw:text-box><text:p text:style-name="${p}"><text:span text:style-name="${t}">${o.lines.map(l=>esc(l.s)).join('<text:line-break/>')}</text:span></text:p></draw:text-box></draw:frame>`}}
+  bd+='</draw:page>'}
+ const NS='xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0"',X='<?xml version="1.0" encoding="UTF-8"?>\n',
+ pics=[...pc.entries()].map(([d,i])=>({n:`Pictures/i${i}.png`,d:Uint8Array.from(atob(d.split(',')[1]),c=>c.charCodeAt(0))})),
+ MT='application/vnd.oasis.opendocument.graphics',
+ man=X+`<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2"><manifest:file-entry manifest:full-path="/" manifest:version="1.2" manifest:media-type="${MT}"/><manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/><manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>${pics.map(q=>`<manifest:file-entry manifest:full-path="${q.n}" manifest:media-type="image/png"/>`).join('')}</manifest:manifest>`,
+ cont=X+`<office:document-content ${NS} office:version="1.2"><office:automatic-styles>${sx}<style:style style:name="dp1" style:family="drawing-page"><style:drawing-page-properties draw:fill="solid" draw:fill-color="#ffffff"/></style:style></office:automatic-styles><office:body><office:drawing>${bd}</office:drawing></office:body></office:document-content>`,
+ sts=X+`<office:document-styles ${NS} office:version="1.2"><office:styles><draw:stroke-dash draw:name="Dash" draw:style="rect" draw:dots1="1" draw:dots1-length="1.5mm" draw:distance="1.5mm"/></office:styles><office:automatic-styles><style:page-layout style:name="PM1"><style:page-layout-properties fo:margin-top="0mm" fo:margin-bottom="0mm" fo:margin-left="0mm" fo:margin-right="0mm" fo:page-width="210mm" fo:page-height="297mm" style:print-orientation="portrait"/></style:page-layout></office:automatic-styles><office:master-styles><style:master-page style:name="Default" style:page-layout-name="PM1"/></office:master-styles></office:document-styles>`;
+ return zip([{n:'mimetype',d:en.encode(MT)},{n:'META-INF/manifest.xml',d:en.encode(man)},{n:'content.xml',d:en.encode(cont)},{n:'styles.xml',d:en.encode(sts)},...pics])}
+const cl=o=>JSON.parse(JSON.stringify(o)),
+B=(t,h,s='',o)=>({t,h,s,z:t=='circle'?45:t=='icon'?55:14,bg:'',c:'',bold:false,serif:false,rot:false,card:false,line:false,...o}),
+T_=(name,bg,blocks)=>({name,bg,blocks,n:1}),
+TPL=[T_(tr('Смуга',"Band"),'#ffffff',[B('space',18),B('text',18,tr('СУПЕР ПАПКА',"SUPER FOLDER"),{bg:'#b00000',bold:true,serif:true,z:16}),B('text',36,tr('Опис',"Description")),B('circle',18,'1'),B('text',10,'2027')]),
+T_(tr('Логотип',"Logo"),'#ffffff',[B('logo',16,tr('Логотип',"Logo"),{serif:true}),B('text',14,tr('ПАПКА',"FOLDER"),{bold:true,serif:true,z:17}),B('text',34,tr('Супер папка',"Super folder"),{serif:true}),B('icon',26,'☃️'),B('text',10,'2027')]),
+T_(tr('Рамка',"Frame"),'#bae6ff',[B('text',17,'TEST',{bg:'#ffffff',card:true,bold:true,z:19}),B('circle',15,'A1',{bg:'#ffffff'}),B('text',42,tr('Назва',"Title"),{bg:'#ffffff',card:true,bold:true}),B('icon',18,'🖥️'),B('text',8,'2027')]),
+T_(tr('Номер',"Number"),'#ffd345',[B('circle',30,'1',{z:55}),B('text',30,tr('Назва папки',"Folder name"),{bold:true,z:20}),B('space',30),B('text',10,'2027',{bold:true})]),
+T_(tr('Вздовж',"Lengthwise"),'#ffffff',[B('logo',14,'LOGO',{bold:true}),B('text',62,tr('Назва папки',"Folder name"),{bg:'#1f3f5f',rot:true,bold:true,z:32}),B('circle',14,'1'),B('text',10,'2027')]),
+T_(tr('Блоки',"Blocks"),'#ffffff',[B('logo',14,'LOGO',{bold:true,line:true}),B('text',14,tr('ПІДПИС ПАПКИ',"FOLDER LABEL"),{bg:'#b00000',bold:true,line:true}),...[1,2,3,4].map(()=>B('text',14,'',{line:true})),B('text',7,'2027',{bg:'#008000',bold:true})]),
+T_(tr('Порожній',"Empty"),'#ffffff',[B('text',100,tr('Текст',"Text"))])];
+let st={g:{w:61,h:192,gap:2,cut:true},items:[],my:[],sel:0,b:0},POS=[],drag;
+try{st=JSON.parse(localStorage.getItem('korinci2'))||st}catch(e){}
+st.pr=st.pr||{};
+const cur=()=>st.items[st.sel],blk=()=>cur()?.blocks[st.b],sum=it=>it.blocks.reduce((a,b)=>a+b.h,0)||1;
+const face=b=>b.f||(b.serif?'Source Serif 4':'Inter');
+function spine(P,it,X,Y){const{w,h,cut}=st.g,R=(x,y,a,b,fill,rx=0,stroke,sw)=>P.push({k:'r',cx:X+x+a/2,cy:Y+y+b/2,w:a,h:b,a:0,fill,rx,stroke,sw,dash:''}),
+ I=(png,cy,a,b)=>P.push({k:'i',cx:X+w/2,cy:Y+cy,w:a,h:b,a:0,png}),
+ T=(s,cy,bw,bh,max,col,wt,fam,rot)=>{const W=rot?bh:bw,{z,o}=fit(s,W,rot?bw:bh,max,wt,fam),n=o.length;P.push({k:'t',cx:X+w/2,cy:Y+cy,w:W,h:n*z*1.15,a:rot?-90:0,fam,pt:z*72/25.4,wt,col,lines:o.map((s,i)=>({s,y:(i-(n-1)/2)*z*1.15+z*.35}))})};
+ R(0,0,w,h,it.bg);let y=0;
+ for(const b of it.blocks){const bh=h*b.h/sum(it),m=b.card?w*.1:0,g=b.card?1:0,circ=b.t=='circle',col=b.c||ink((!circ&&b.bg)||it.bg),fam=`'${face(b)}',${/Serif/.test(face(b))?'serif':'sans-serif'}`,wt=b.bold?700:400,max=w*b.z/100,cy=y+bh/2;
+  if(!circ&&(b.bg||b.line))R(m,y+g,w-2*m,bh-2*g,b.bg,b.card?2:0,b.line?'#9aa5b4':undefined,.25);
+  if(circ&&b.s){const d=Math.min(w*.8,bh*.9);R((w-d)/2,cy-d/2,d,d,b.bg,d/2,b.bg?undefined:col,d*.05);T(b.s,cy,d*.75,d*.7,Math.min(max,d*.55),b.c||ink(b.bg||it.bg),700,fam,b.rot)}
+  else if(b.t=='logo'&&b.img){let a=w*.8-2*m,q=a/b.ar;if(q>bh*.85){q=bh*.85;a=q*b.ar}I(b.img,cy,a,q)}
+  else if(b.t=='icon'&&b.s){const d=Math.min(max,bh*.95);I(emoji(b.s),cy,d,d)}
+  else if(b.t!='space'&&b.s)T(b.s,cy,w*.9-2*m,bh*.92,max,col,wt,fam,b.rot);
+  y+=bh}
+ if(cut)R(0,0,w,h,'',0,'#9aa5b4',.2)}
+function pages(){const{w,h,gap}=st.g,cols=Math.max(1,(200+gap)/(w+gap)|0),per=cols*Math.max(1,(287+gap)/(h+gap)|0),x0=(210-cols*w-(cols-1)*gap)/2,S=[];POS=[];
+ st.items.flatMap((it,i)=>Array(Math.max(1,it.n|0)).fill(i)).forEach((i,k)=>{if(!(k%per)){S.push([]);POS.push([])}const j=k%per,x=x0+(j%cols)*(w+gap),y=5+(j/cols|0)*(h+gap);POS.at(-1).push({i,x,y});spine(S.at(-1),st.items[i],x,y)});return S}
+const save=()=>{try{localStorage.setItem('korinci2',JSON.stringify(st));return true}catch(e){return false}},
+art=()=>{const a=document.querySelectorAll('.art');pages().forEach((P,p)=>{if(a[p])a[p].innerHTML=svg([P])});save()};
+function draw(){const{w,h}=st.g;if(!(w>=10&&w<=200&&h>=40&&h<=287))return;const S=pages();let first=true;
+ $('pages').innerHTML=S.map((P,p)=>`<div class="pg"><div class="art">${svg([P])}</div>${POS[p].map(({i,x,y})=>{const it=st.items[i],tools=i==st.sel&&first;if(tools)first=false;
+  return it.blocks.map((b,j)=>{const bh=h*b.h/sum(it),on=i==st.sel&&j==st.b,d=`<div class="hb${on?' on':''}" data-i="${i}" data-b="${j}" style="left:${x/2.1}%;top:${y/2.97}%;width:${w/2.1}%;height:${bh/2.97}%">${on&&tools?'<span class="tb"><button data-a="up" title="'+tr('Вище','Up')+'">↑</button><button data-a="down" title="'+tr('Нижче','Down')+'">↓</button><button data-a="bdup" title="'+tr('Дублювати блок','Duplicate block')+'">⧉</button><button data-a="bdel" title="'+tr('Видалити блок','Delete block')+'">✕</button></span><i class="rz"></i>':''}</div>`;y+=bh;return d}).join('')}).join('')}</div>`).join('')||tr('<p>Оберіть шаблон ліворуч, і корінець з’явиться тут на аркуші А4.</p>','<p>Pick a template on the left and the spine will appear here on an A4 sheet.</p>');save()}
+function all(){const it=cur(),b=blk();$('ed').hidden=!it;
+ document.querySelectorAll('[data-g],[data-s],[data-b]:not(.hb)').forEach(e=>{const d=e.dataset,o=d.g?st.g:d.s?it:b;if(!o||e===document.activeElement)return;const v=o[d.g||d.s||d.b];if(e.type=='checkbox')e.checked=v;else e.value=e.type=='color'?v||(d.b=='c'?'#111111':'#ffffff'):v});
+ if(b)$('font').value=face(b);
+ $('sz').value=SZ.findIndex(s=>s[1]==st.g.w&&s[2]==st.g.h);draw()}
+function gallery(){const n=TPL.length;$('tpl').innerHTML=[...TPL,...st.my].map((t,k)=>{const P=[];spine(P,t,0,0);return`<button data-t="${k}">${svg([P]).replace(/width="210mm" height="297mm" viewBox="[^"]*"/,`viewBox="0 0 ${st.g.w} ${st.g.h}"`)}${esc(t.name)}${k>=n?`<i data-d="${k-n}" title="${tr('Видалити шаблон','Delete template')}">✕</i>`:''}</button>`}).join('')}
+const push=o=>{st.items.push(o);st.sel=st.items.length-1},
+ACT={dup(){const c=cl(cur());c.blocks.forEach(b=>{if(b.t=='circle')b.s=b.s.replace(/\d+$/,d=>String(+d+1).padStart(d.length,'0'))});push(c)},
+ del(){st.items.splice(st.sel,1);st.sel=Math.max(0,st.sel-1);st.b=0},
+ my(){st.my.push({...cl(cur()),name:tr('Мій ',"My ")+(st.my.length+1),n:1});gallery()},
+ add(){cur().blocks.splice(st.b+1,0,B('text',12,tr('Текст',"Text")));st.b++},
+ up(){move(-1)},down(){move(1)},
+ bdup(){cur().blocks.splice(st.b,0,cl(blk()))},
+ bdel(){const a=cur().blocks;if(a.length>1){a.splice(st.b,1);st.b=Math.min(st.b,a.length-1)}},
+ ac(){blk().c=''},nobg(){blk().bg=''},
+ bulk(){const base=cl(cur()),l=$('bulk').value.split('\n').filter(x=>x.trim());l.forEach(x=>{const c=cl(base);c.n=1;c.blocks[st.b].s=x.trim();push(c)});$('bulk').value=''}},
+move=d=>{const a=cur().blocks,j=st.b+d;if(a[j]){[a[st.b],a[j]]=[a[j],a[st.b]];st.b=j}};
+document.body.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(a){ACT[a.dataset.a]();all();return}
+ const d=e.target.closest('.hb');if(!d||e.target.matches('textarea,.rz'))return;
+ const k=[...document.querySelectorAll('.hb')].indexOf(d),i=+d.dataset.i,j=+d.dataset.b,again=i==st.sel&&j==st.b;st.sel=i;st.b=j;all();
+ const b=blk();if(!again||b.t=='space'||(b.t=='logo'&&b.img))return;
+ const q=document.createElement('textarea');q.value=b.s;document.querySelectorAll('.hb')[k].append(q);q.focus();q.select();
+ q.oninput=()=>{b.s=q.value;document.querySelector('textarea[data-b=s]').value=b.s;art()};q.onblur=()=>q.remove();q.onkeydown=e=>{if(e.key=='Escape')q.blur()}});
+$('tpl').onclick=e=>{const x=e.target.dataset.d,t=e.target.closest('[data-t]');if(x!=null){st.my.splice(+x,1);gallery();save();return}if(t){push(cl([...TPL,...st.my][+t.dataset.t]));st.b=0;all()}};
+document.querySelector('aside').addEventListener('input',e=>{const q=e.target,d=q.dataset,o=d.g?st.g:d.s?cur():d.b?blk():null;if(!o)return;
+ let v=q.type=='checkbox'?q.checked:q.type=='number'||q.type=='range'?+q.value:q.value;
+ if(d.h){v=v.trim().replace(/^#?/,'#').replace(/^#([\da-f])([\da-f])([\da-f])$/i,'#$1$1$2$2$3$3');if(!/^#[\da-f]{6}$/i.test(v))return}
+ o[d.g||d.s||d.b]=v;all();if(d.g)gallery()});
+$('pages').addEventListener('pointerdown',e=>{if(!e.target.matches('.rz'))return;e.preventDefault();const a=cur().blocks;drag={y:e.clientY,a:a[st.b].h,n:a[st.b+1]?.h,k:sum(cur())*210/e.target.closest('.pg').clientWidth/st.g.h}});
+addEventListener('pointermove',e=>{if(!drag)return;const a=cur().blocks;let v=Math.max(3,drag.a+(e.clientY-drag.y)*drag.k);if(drag.n){v=Math.min(v,drag.a+drag.n-3);a[st.b+1].h=drag.a+drag.n-v}a[st.b].h=v;all()});
+addEventListener('pointerup',()=>drag=null);addEventListener('pointercancel',()=>drag=null);
+$('sz').innerHTML=`<option value="-1">${tr('Свій розмір','Custom size')}</option>`+SZ.map((s,i)=>`<option value="${i}">${s[0]}</option>`).join('');
+$('sz').onchange=e=>{const s=SZ[e.target.value];if(s){st.g.w=s[1];st.g.h=s[2];all();gallery()}};
+$('logo').onchange=async e=>{const f=e.target.files[0],b=blk();if(!f||!b)return;const png=await toPng(URL.createObjectURL(f),800);if(png){const i=await ldImg(png);Object.assign(b,{t:'logo',img:png,ar:i.width/i.height});all()}e.target.value=''};
+$('ex').onclick=async e=>{const k=e.target.dataset.x;if(!k||!st.items.length)return;try{await document.fonts.ready;const S=pages();dl(k=='svg'?new Blob([svg(S).replace(/<svg[^>]*>/,m=>m+'<style>'+Object.entries(F).filter(([n])=>JSON.stringify(st.items).includes(`"f":"${n}"`)).map(([n,u])=>`@font-face{font-family:'${n}';src:url("${u}")}`).join('')+'</style>')],{type:'image/svg+xml'}):k=='odg'?odg(S):await pdf(S),k)}catch(x){alert(tr('Не вдалося зберегти файл: ',"Could not save the file: ")+x.message)}};
+const FULL=tr('Сховище браузера переповнене. Експортуйте JSON, щоб не втратити дані.',"Browser storage is full. Export JSON so you don’t lose your data."),
+presets=(v='')=>{$('pre').innerHTML=`<option value="">${tr('Оберіть пресет','Choose a preset')}</option>`+Object.keys(st.pr).map(n=>`<option>${esc(n)}</option>`).join('');$('pre').value=v};
+$('pre').onchange=e=>{const p=st.pr[e.target.value];if(!p)return;Object.assign(st,cl(p),{sel:0,b:0});gallery();all()};
+$('psv').onclick=()=>{const n=prompt(tr('Назва пресету',"Preset name"),$('pre').value)?.trim();if(!n)return;st.pr[n]=cl({g:st.g,items:st.items});presets(n);if(!save())alert(FULL)};
+$('pdl').onclick=()=>{const n=$('pre').value;if(n&&confirm(tr(`Видалити пресет «${n}»?`,`Delete preset “${n}”?`))){delete st.pr[n];presets();save()}};
+$('save').onclick=()=>dl(new Blob([JSON.stringify({app:'spineinserts',g:st.g,items:st.items,my:st.my,pr:st.pr,fonts:F,pals:PS},null,1)],{type:'application/json'}),'json');
+$('open').onclick=()=>$('pf').click();
+const clean=(k,v)=>typeof v=='string'&&((k=='bg'||k=='c')&&!/^(#[0-9a-f]{6})?$/i.test(v)||k=='img'&&!/^data:image\/png;base64,[\w+\/=]*$/.test(v))?'':v;
+$('pf').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text(),clean),ok=a=>Array.isArray(a)&&a.every(t=>Array.isArray(t.blocks));
+ if(!j.g||!ok(j.items))throw 0;
+ const have=new Set(st.my.map(t=>JSON.stringify(t)));
+ Object.assign(st,{g:j.g,items:j.items,sel:0,b:0,my:[...st.my,...(ok(j.my)?j.my:[]).filter(t=>!have.has(JSON.stringify(t)))],pr:{...st.pr,...j.pr}});
+ for(const[n,u]of Object.entries(j.fonts||{}))if(/^data:[\w\/+.\-]*;base64,/.test(u))await addFont(safe(n),u).catch(()=>{});
+ for(const[n,a]of Object.entries(j.pals||{}))if(Array.isArray(a))PS[n]=a.filter(v=>/^#[0-9a-f]{6}$/i.test(v));
+ fillPal($('pal').value);savePal();saveF();fontList();presets();gallery();all();if(!save())alert(FULL)}catch(x){alert(tr('Це не файл налаштувань цього сервісу.',"This is not a settings file of this service."))}e.target.value=''};
+let F={};try{F=JSON.parse(localStorage.getItem('spine.fonts'))||{}}catch(e){}
+const fontList=()=>{$('font').innerHTML=[...['Inter', 'Roboto', 'Roboto Serif', 'Noto Sans', 'Noto Serif', 'IBM Plex Sans', 'IBM Plex Serif', 'Source Serif 4'],...Object.keys(F)].map(n=>`<option>${esc(n)}</option>`).join('')},
+safe=n=>n.replace(/[^\p{L}\p{N}\- ]/gu,' ').trim()||tr('Мій шрифт',"My font"),
+addFont=async(n,u)=>{const f=new FontFace(n,`url("${u}")`);await f.load();document.fonts.add(f);F[n]=u},
+saveF=()=>{try{localStorage.setItem('spine.fonts',JSON.stringify(F))}catch(e){alert(tr('Шрифт завеликий для сховища браузера і зникне після перезавантаження. Збережіть його через «Експорт JSON».',"The font is too large for browser storage and will be gone after a reload. Keep it with “Export JSON”."))}},
+redraw=()=>{gallery();document.querySelector('.hb textarea')?art():all()};
+$('ff').onchange=async e=>{const file=e.target.files[0];if(!file)return;const n=safe(file.name.replace(/\.[^.]+$/,''));
+ try{const u=await new Promise((r,j)=>{const x=new FileReader();x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(file)});await addFont(n,u);saveF();fontList();if(blk())blk().f=n;redraw()}catch(x){alert(tr('Не вдалося прочитати шрифт.',"Could not read the font."))}e.target.value=''};
+fontList();Object.entries(F).forEach(([n,u])=>addFont(n,u).then(redraw).catch(()=>{}));
+document.fonts.onloadingdone=redraw;
+const PAL=[['Чорний','Black','BK','#000000'],['Синій','Blue','BU','#1B358F'],['Зелений','Green','GN','#3C8434'],['Помаранчевий','Orange','OR','#FF6400'],['Червоний','Red','RD','#C81F1F'],['Білий','White','WH','#FFFFFF'],['Жовтий','Yellow','YE','#FFCD00'],['Пурпуровий','Magenta','MA','#FF00FF']];
+let PS={};try{PS=JSON.parse(localStorage.getItem('spine.pals'))||{}}catch(e){}
+$('palbox').innerHTML=`<details><summary>${tr('Палітра','Palette')}</summary><select id="pal" aria-label="${tr('Палітра','Palette')}"></select><div class="row"><button id="pnew">${tr('Нова палітра','New palette')}</button><button id="prm">${tr('Видалити палітру','Delete palette')}</button></div><div class="cx"><input type="color" id="pc" value="#1f3fbf"><input id="ph" value="#1f3fbf" maxlength="7"><button id="padd">${tr('Додати колір','Add color')}</button></div><p>${tr('У власній палітрі клік по кольору нижче прибирає його.','In your own palette, click a color below to remove it.')}</p><span class="sw" id="plist"></span></details>`;
+document.querySelectorAll('[data-h]').forEach(h=>{const d=document.createElement('span');d.className='sw';h.parentNode.after(d);
+ d.onclick=e=>{const v=e.target.dataset.v;if(!v)return;e.preventDefault();h.value=v;h.dispatchEvent(new Event('input',{bubbles:true}))}});
+const paint=()=>{const n=$('pal').value,h=(n?PS[n].map(v=>[v,v]):PAL.map(([u,e,k,v])=>[`${tr(u,e)} (${k}) ${v}`,v])).map(([l,v])=>`<button type="button" title="${l}" aria-label="${l}" data-v="${v}" style="background:${v}"></button>`).join('');
+ document.querySelectorAll('.sw').forEach(d=>d.innerHTML=h);$('prm').disabled=!n},
+fillPal=v=>{$('pal').innerHTML=`<option value="">${tr('Стандартна','Default')}</option>`+Object.keys(PS).map(n=>`<option>${esc(n)}</option>`).join('');$('pal').value=Object.hasOwn(PS,v)?v:'';paint()},
+savePal=()=>{try{localStorage.setItem('spine.pals',JSON.stringify(PS));localStorage.setItem('spine.pal',$('pal').value)}catch(e){}},
+newPal=n=>{PS[n]=PS[n]||PAL.map(x=>x[3])};
+$('pal').onchange=()=>{paint();savePal()};
+$('pnew').onclick=()=>{const n=prompt(tr('Назва палітри','Palette name'))?.replace(/\s+/g,' ').trim();if(!n)return;PS[n]=PS[n]||[];fillPal(n);savePal()};
+$('prm').onclick=()=>{const n=$('pal').value;if(n&&confirm(tr(`Видалити палітру «${n}»?`,`Delete palette “${n}”?`))){delete PS[n];fillPal('');savePal()}};
+$('pc').oninput=()=>$('ph').value=$('pc').value;
+$('ph').oninput=()=>{const v=$('ph').value.trim().replace(/^#?/,'#');if(/^#[\da-f]{6}$/i.test(v))$('pc').value=v};
+$('padd').onclick=()=>{let n=$('pal').value;if(!n){n=tr('Моя палітра','My palette');newPal(n)}const v=$('pc').value.toUpperCase();if(!PS[n].includes(v))PS[n].push(v);fillPal(n);savePal()};
+$('plist').onclick=e=>{const v=e.target.dataset.v,n=$('pal').value;if(v&&n){PS[n]=PS[n].filter(x=>x!==v);paint();savePal()}};
+let last='';try{last=localStorage.getItem('spine.pal')||''}catch(e){}
+fillPal(last);
+const start=()=>{gallery();all()};presets();start();
+Promise.all(['400 20px Inter','700 20px Inter','400 20px "Source Serif 4"','700 20px "Source Serif 4"'].map(f=>document.fonts.load(f,'Аа'))).finally(start);
+</script></body></html>
